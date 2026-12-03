@@ -52,6 +52,6 @@ python3 -m http.server 4350
 git add -A && git commit -m "وصف التعديل" && git push origin main
 ```
 
-ويظهر خلال دقيقة على رابط GitHub Pages الخاص بالمستودع.
+ويظهر خلال دقيقة على الدومين **wajhah.site** (ملف `CNAME` في الجذر يربط الدومين بـ GitHub Pages؛ لا تحذفه). الرابط القديم abdulmalekalghamdi.github.io/portfolio-store يحوّل تلقائيًا للدومين.
 
 > لا يحتوي المشروع على أي مفاتيح أو أسرار: الموقع ثابت بالكامل، والطلبات تُرسل عبر واتساب وخدمة FormSubmit بالبريد العام فقط.
