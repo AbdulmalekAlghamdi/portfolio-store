@@ -4,23 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>واجهة — متجر البورتفوليو | بورتفوليو يتكلّم عنك</title>
-<meta name="description" content="مواقع بورتفوليو شخصية مصمّمة بعناية: ثنائية اللغة، سريعة، ومهيّأة للتوظيف. اختر عالمك، اطلب الخدمة الآن، واستلم موقعك خلال أيام.">
+<meta name="description" content="مواقع بورتفوليو شخصية مصمّمة بعناية: ثنائية اللغة، سريعة، ومهيّأة للتوظيف. اختر عالمك، اطلب موقعك، ويوصلك جاهز خلال أيام.">
 <meta name="theme-color" content="#07070f">
 <meta property="og:title" content="واجهة — متجر البورتفوليو">
-<meta property="og:description" content="بورتفوليو يتكلّم عنك قبل ما تتكلّم. اختر عالمك واطلب الخدمة الآن.">
+<meta property="og:description" content="بورتفوليو يتكلّم عنك قبل ما تتكلّم. اختر عالمك، والباقي علينا.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/work/editorial-desktop.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070f'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23c4b5fd'/%3E%3C/svg%3E">
+<meta property="og:site_name" content="واجهة">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://abdulmalekalghamdi.github.io/portfolio-store/">
+<meta property="og:image" content="https://abdulmalekalghamdi.github.io/portfolio-store/assets/brand/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-<link rel="stylesheet" href="css/store.css?v=5">
+<link rel="stylesheet" href="css/store.css?v=6">
 </head>
 <body class="is-loading">
 
 <!-- splash -->
 <div class="splash" id="splash" aria-hidden="true">
-  <div class="splash__word"><b><span data-brand-ar>واجهة</span></b><i>PORTFOLIO STORE</i></div>
+  <div class="splash__word"><b><span class="splash__logo"><img src="assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"></span></b><i>PORTFOLIO STORE</i></div>
   <div class="splash__ft">
     <div class="splash__count"><span id="countNum">000</span><small>%</small></div>
     <i class="splash__bar"><b></b></i>
@@ -41,7 +48,7 @@
       <a href="#packages"><span>02</span>الباقات</a>
       <a href="#process"><span>03</span>كيف نشتغل</a>
       <a href="#faq-sec"><span>04</span>الأسئلة</a>
-      <button type="button" data-order><span>05</span>اطلب الخدمة الآن</button>
+      <button type="button" data-order><span>05</span>اطلب موقعك</button>
     </nav>
     <div class="menu__meta"><span data-tagline>بورتفوليو يتكلّم عنك</span><a data-wa href="#" target="_blank" rel="noopener">واتساب</a><a data-mail href="#">إيميل</a><a data-cal href="#" target="_blank" rel="noopener">احجز مكالمة</a><a href="terms.html">الشروط والأحكام</a></div>
   </div>
@@ -49,14 +56,14 @@
 
 <!-- header -->
 <header class="hd">
-  <a class="hd__logo" href="#top" aria-label="واجهة"><b data-brand-ar>واجهة</b><span data-brand-en>WAJHA</span></a>
+  <a class="hd__logo" href="#top" aria-label="واجهة — الرئيسية"><img src="assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"></a>
   <div class="hd__r">
-    <button class="hd__btn hd__btn--accent hd__btn--order" type="button" data-order>اطلب الخدمة الآن</button>
+    <button class="hd__btn hd__btn--order" type="button" data-order>اطلب موقعك</button>
     <button class="hd__btn hd__menu" id="menuBtn" type="button" aria-label="القائمة"><span></span><span></span></button>
   </div>
 </header>
 
-<button class="side-tab" type="button" data-order><i></i><span>اطلب الخدمة الآن</span></button>
+<button class="side-tab" type="button" data-order><i></i><span>اطلب موقعك</span></button>
 
 <nav class="pnav" id="pnav" aria-label="العوالم"></nav>
 
@@ -81,10 +88,10 @@
       <span class="l"><span class="l__in">بورتفوليو يتكلّم عنك</span></span>
       <span class="l"><span class="l__in"><em>قبل ما تتكلّم.</em></span></span>
     </h1>
-    <p class="lead hero__lead">مواقع شخصية مصمّمة بعناية لكل من يبي يقدّم نفسه بثقة: محترفين، خرّيجين، مصمّمين، ومطوّرين. اختر عالمك، عبّي طلبك بدقيقتين، وخلّ الباقي عليّ.</p>
+    <p class="lead hero__lead">مواقع شخصية مصمّمة بعناية لكل من يبي يقدّم نفسه بثقة: محترفين، خرّيجين، مصمّمين، ومطوّرين. اختر عالمك، عبّي طلبك بدقيقتين، والباقي علينا.</p>
     <div class="hero__cta">
-      <button class="btn btn--accent" type="button" data-order><span>اطلب الخدمة الآن</span><i>←</i></button>
-      <a class="btn btn--ghost" href="#worlds"><span>استعرض العوالم</span><i>↓</i></a>
+      <button class="btn btn--accent" type="button" data-order><span>اطلب موقعك</span><i>←</i></button>
+      <a class="btn btn--ghost" href="#worlds"><span>شوف العوالم</span><i>↓</i></a>
     </div>
     <div class="hero__stats">
       <div><b>07<small>+</small></b><span>مواقع حيّة مطلقة</span></div>
@@ -201,11 +208,10 @@
     <div class="eyebrow eyebrow--ar" style="justify-content:center">التالي</div>
     <h2 class="cta__title">اسمك يستاهل<br><em>واجهة.</em></h2>
     <div class="cta__row">
-      <button class="btn btn--accent" type="button" data-order><span>اطلب الخدمة الآن</span><i>←</i></button>
-      <a class="btn btn--ghost" data-cal href="#" target="_blank" rel="noopener"><span>احجز مكالمة 20 دقيقة</span><i>↗</i></a>
+      <button class="btn btn--accent" type="button" data-order><span>اطلب موقعك</span><i>←</i></button>
+      <a class="btn btn--ghost" data-wa href="#" target="_blank" rel="noopener"><span>كلّمنا واتساب</span><i>↗</i></a>
     </div>
     <div class="cta__contacts">
-      <a data-wa href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/><path d="M9 10a4 4 0 0 0 5 5l1-1-2-1-1 1a3 3 0 0 1-2-2l1-1-1-2z"/></svg>واتساب</a>
       <a data-mail="text" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
       <a data-cal href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>اختر وقت من تقويمي</a>
     </div>
@@ -213,7 +219,7 @@
 </section>
 
 <footer class="ft wrap">
-  <div><b data-brand-ar>واجهة</b> <span>متجر البورتفوليو · صُمّم وبُني في السعودية</span></div>
+  <div class="ft__brand"><img class="ft__logo" src="assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"><span>متجر البورتفوليو · صُمّم وبُني في السعودية</span></div>
   <nav><a href="#worlds">العوالم</a><a href="#packages">الباقات</a><a href="#process">كيف نشتغل</a><a href="#faq-sec">الأسئلة</a><a href="terms.html">الشروط والأحكام</a></nav>
   <span>© <span id="year">2026</span> · <span data-tagline>بورتفوليو يتكلّم عنك</span></span>
 </footer>
@@ -221,10 +227,10 @@
 </main>
 
 <!-- ================= ORDER ================= -->
-<div class="order" id="order" aria-hidden="true" role="dialog" aria-modal="true" aria-label="اطلب الخدمة">
+<div class="order" id="order" aria-hidden="true" role="dialog" aria-modal="true" aria-label="اطلب موقعك">
   <div class="order__bg"></div>
   <div class="order__panel">
-    <div class="order__hd"><b>اطلب الخدمة<small>ORDER</small></b><button class="order__x" id="orderClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="order__hd"><b>اطلب موقعك<small>ORDER</small></b><button class="order__x" id="orderClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="order__prog" aria-hidden="true"><span class="is-on">عن نفسك</span><span>وش تبي</span><span>تفاصيل</span></div>
     <div class="order__body" data-lenis-prevent>
       <form id="orderForm" novalidate autocomplete="on">
@@ -289,7 +295,7 @@
 
       <div class="odone" id="orderDone">
         <div class="odone__ico"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
-        <h3>وصلني طلبك ✦</h3>
+        <h3>وصلني طلبك.</h3>
         <p>إذا ما فتح واتساب تلقائيًا، اضغط الزر تحت وأرسل الرسالة الجاهزة. أرد عليك خلال 24 ساعة بعرض واضح وخطوة البداية.</p>
         <div class="odone__row">
           <a class="btn btn--accent btn--sm" id="doneWa" href="#" target="_blank" rel="noopener"><span>افتح واتساب</span><i>↗</i></a>
@@ -304,7 +310,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script src="js/config.js?v=6"></script>
-<script src="js/store.js?v=4"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/store.js?v=5"></script>
 </body>
 </html>

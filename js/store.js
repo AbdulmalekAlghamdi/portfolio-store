@@ -17,7 +17,8 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const host = u => { try { return new URL(u).host; } catch (e) { return ''; } };
 
-  const BRAND = { palette: ['#07070f', '#161236', '#4433a6', '#8b5cf6'], accent: '#c4b5fd', ink: '#0b0920' };
+  /* الهوية: ليل + توهج بنفسجي واحد (glow) + لمسة violet-deep. ألوان العوالم تطغى فقط داخل قسم العوالم */
+  const BRAND = { palette: ['#07070f', '#0d0b1c', '#34276b', '#5b3fe0'], accent: '#c4b5fd', ink: '#0b0920' };
 
   /* ======================= RENDER FROM CONFIG ======================= */
   function worldHTML(w, i) {
@@ -267,11 +268,13 @@ void main(){
     const setActive = i => { activeIdx = i; setWorld(C.worlds[i]); };
 
     /* palette leaves/enters the worlds section */
-    ScrollTrigger.create({
+    const secST = ScrollTrigger.create({
       trigger: section, start: 'top 55%', end: 'bottom 45%',
       onEnter: () => setActive(activeIdx), onEnterBack: () => setActive(activeIdx),
       onLeave: () => setWorld(null), onLeaveBack: () => setWorld(null)
     });
+    /* بعد أي refresh (تحميل صور، تغيير مقاس) نرجّع اللوحة للحالة الصحيحة: لون العالم داخل القسم، وبنفسجي الهوية خارجه */
+    ScrollTrigger.addEventListener('refresh', () => { if (secST.isActive) setActive(activeIdx); else if (currentWorld) setWorld(null); });
 
     const mm = gsap.matchMedia();
 
@@ -512,7 +515,7 @@ void main(){
     };
     const rows = d => [['الاسم', d.name], ['الجوال', d.phone], ['البريد', d.email || '—'], ['المجال', d.field], ['التصميم', d.world], ['الباقة', d.pack], ['اللغة', d.lang], ['الدومين', d.domain], ['التسليم', d.timing], ['روابط', d.links || '—'], ['ملاحظات', d.notes || '—']];
     const summary = () => { $('#orderSum').innerHTML = rows(data()).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join(''); };
-    const message = d => [`طلب جديد — ${C.brand.ar} ✦`, ''].concat(rows(d).filter(r => r[1] !== '—').map(([k, v]) => `${k}: ${v}`)).join('\n');
+    const message = d => [`طلب جديد — ${C.brand.ar}`, ''].concat(rows(d).filter(r => r[1] !== '—').map(([k, v]) => `${k}: ${v}`)).join('\n');
 
     const submit = () => {
       if (!validate(2)) return;

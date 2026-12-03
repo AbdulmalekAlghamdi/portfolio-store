@@ -1,0 +1,131 @@
+/* واجهة — generated from tokens.json */
+:root, [data-theme="night"] {
+  --layl: #07070f; /* ليل — اللون الأساسي للخلفيات (~70% من أي تصميم). من الدليل ص08. */
+  --daw: #c4b5fd; /* ضوء — البنفسجي الوحيد للتأكيد (~10%): زر، رقم مهم، كلمة واحدة. لو كثر فقد قيمته. من الدليل ص08. */
+  --waraq: #f3efe8; /* ورق — النصوص على الليل، وخلفية منشورات قبل/بعد (~20%). من الدليل ص08. */
+  --hibr: #0b0920; /* حبر — النص على الورق وعلى البنفسجي الفاتح. من الدليل ص08. */
+  --violet-deep: #5b3fe0; /* بنفسجي غامق — نقطة الشعار على الخلفيات الفاتحة (مأخوذ من ملف الشعار على الأبيض). 5.7:1 على الورق، فيصلح للنص والأزرار على الخلفيات الفاتحة. */
+  --ink-logo: #14112b; /* لون كلمة الشعار على الأبيض (مأخوذ من ملف الشعار). للشعار فقط؛ للنصوص استخدم hibr. */
+  --world-editorial: #f6a53c; /* لون عالم «إيديتوريال». فقط لما نعرض هذا العالم. 9.9:1 على الليل. */
+  --world-cinematic: #9d8bff; /* لون عالم «سينمائي». فقط لما نعرض هذا العالم. 7.2:1 على الليل. */
+  --world-aura: #d8ff3d; /* لون عالم «أورا». فقط لما نعرض هذا العالم. 17.5:1 على الليل. */
+  --surface: var(--layl); /* خلفية الصفحة. */
+  --surface-raised: #11101d; /* خلفية البطاقات فوق surface. الليلي مقاس من بطاقات الدليل ص11؛ الأبيض من صفحة الشعار ص06. */
+  --text: var(--waraq); /* النص الأساسي على surface و surface-raised (17:1 في الثيمين). */
+  --text-muted: #ada8b9; /* الأوصاف والملاحظات الصغيرة. الليلي مقاس من نصوص الدليل (8.7:1)؛ الورقي معتمد (5.9:1). */
+  --accent: var(--daw); /* التأكيد الوحيد: الزر الأساسي، رقم كبير، كلمة. على الليل ضوء (10.9:1)، على الورق البنفسجي الغامق (5.7:1). */
+  --on-accent: var(--hibr); /* النص فوق accent (10.6:1 ليلاً، 5.7:1 على الورق). */
+  --hairline: #2a2840; /* الخطوط الفاصلة وحدود البطاقات والكبسولات: رفيعة وباهتة، بدون حدود سميكة. الليلي مقاس من الدليل ص11. */
+  --glow: #34276b; /* قلب التوهج البنفسجي الضبابي في زاوية الخلفية (يتلاشى للشفاف). الليلي مقاس من الدليل ص11. */
+  --shadow-none: none; /* بدون ظلال. العمق يجي من surface-raised والتوهج. */
+}
+[data-theme="paper"] {
+  --surface: var(--waraq);
+  --surface-raised: #ffffff;
+  --text: var(--hibr);
+  --text-muted: #5c5a6b;
+  --accent: var(--violet-deep);
+  --on-accent: var(--waraq);
+  --hairline: rgba(11,9,32,0.12);
+  --glow: #ddd4fe;
+}
+:root {
+  --space-1: 8px; /* بين الكبسولات، وبين الأيقونة والنص. */
+  --space-2: 16px; /* بين العنوان ووصفه. */
+  --space-3: 24px; /* حشو البطاقة والفراغ بين البطاقات. */
+  --space-4: 48px; /* بين أقسام الصفحة. */
+  --space-5: 96px; /* هامش الصفحة/الشريحة. */
+  --radius-card: 18px; /* البطاقات (من الدليل ص11). */
+  --radius-pill: 9999px; /* الأزرار والكبسولات — دائرية كاملة (من الدليل ص11). */
+  --font-display: Zain, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-display: 900 112px/0.95 var(--font-display); /* عنوان ضخم واحد (منشورات، غلاف). */
+  --text-heading-1: 900 54px/1.1 var(--font-display); /* العنوان الرئيسي. */
+  --text-page-title: 800 51px/1.15 var(--font-display); /* عنوان الصفحة/الشريحة. */
+  --text-heading-2: 800 33px/1.2 var(--font-display); /* العنوان الفرعي. */
+  --text-heading-3: 800 22px/1.3 var(--font-display); /* عنوان البطاقة. */
+  --text-eyebrow: 500 18px/1.4 var(--font-sans); /* رقم القسم واسمه فوق العنوان، بلون accent. */
+  --text-body: 300 19.5px/1.7 var(--font-sans); /* النص الأساسي. */
+  --text-body-strong: 500 19.5px/1.7 var(--font-sans); /* كلمة مفتاحية داخل النص. */
+  --text-note: 300 15px/1.6 var(--font-sans); /* الملاحظات والأوصاف، بلون text-muted. */
+  --text-number-xl: 400 82px/1 var(--font-mono); /* رقم حقيقي واحد كبير، بلون accent. */
+  --text-label: 400 13.5px/1.4 var(--font-mono); /* التسميات الإنجليزية الصغيرة (بحروف كبيرة ومتباعدة). */
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 112px;
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.heading-1 {
+  font-family: var(--font-display);
+  font-size: 54px;
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-size: 51px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.heading-2 {
+  font-family: var(--font-display);
+  font-size: 33px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.heading-3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 19.5px;
+  line-height: 1.7;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 19.5px;
+  line-height: 1.7;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.note {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.number-xl {
+  font-family: var(--font-mono);
+  font-size: 82px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+}
