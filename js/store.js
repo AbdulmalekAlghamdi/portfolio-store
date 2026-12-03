@@ -64,6 +64,7 @@
   ${p.featured ? '<span class="pack__badge">الأكثر طلبًا</span>' : ''}
   <div class="pack__head"><h3 class="pack__name">${esc(p.name)}</h3><p class="pack__tag">${esc(p.tagline)}</p></div>
   <div class="pack__price"><b>${fmt(p.price)}</b><small>${C.currency}</small><span class="pack__days">${esc(p.days)}</span></div>
+  ${p.support ? `<div class="pack__support"><b>دعم مجاني ${p.support === 12 ? 'لمدة سنة' : p.support + ' شهر'}</b><span>${p.edits} تعديلات خلال السنة بعد الـ30 يوم المفتوحة</span></div>` : ''}
   <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
   <button class="btn" type="button" data-order data-pack="${esc(p.name)}"><span>اطلب باقة ${esc(p.name)}</span><i>←</i></button>
 </article>`;
@@ -106,6 +107,9 @@
     $$('[data-wa]').forEach(a => a.href = `https://wa.me/${C.contact.whatsapp}`);
     $$('[data-mail]').forEach(a => { a.href = `mailto:${C.contact.email}`; if (a.dataset.mail === 'text') a.textContent = C.contact.email; });
     $$('[data-cal]').forEach(a => a.href = C.contact.calendar);
+    /* روابط اختيارية: لو فاضية في config تختفي من الصفحة */
+    $$('[data-li]').forEach(a => C.contact.linkedin ? a.href = C.contact.linkedin : a.remove());
+    $$('[data-ig]').forEach(a => C.contact.instagram ? a.href = C.contact.instagram : a.remove());
     const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   }
 
@@ -265,10 +269,12 @@ void main(){
   function buildWorlds() {
     const worlds = $$('.world'), N = worlds.length, stage = $('#stage'), section = $('#worlds');
     if (!N) return;
-    const setActive = i => { activeIdx = i; setWorld(C.worlds[i]); };
+    /* لون العالم ما يتطبّق إلا والقسم فعلاً في الشاشة (القفزات السريعة تطلق onEnter للعوالم بعد onLeave للقسم) */
+    let secST = null;
+    const setActive = i => { activeIdx = i; if (secST && !secST.isActive) return; setWorld(C.worlds[i]); };
 
     /* palette leaves/enters the worlds section */
-    const secST = ScrollTrigger.create({
+    secST = ScrollTrigger.create({
       trigger: section, start: 'top 55%', end: 'bottom 45%',
       onEnter: () => setActive(activeIdx), onEnterBack: () => setActive(activeIdx),
       onLeave: () => setWorld(null), onLeaveBack: () => setWorld(null)
