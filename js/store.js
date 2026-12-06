@@ -4,7 +4,7 @@
    ============================================================ */
 (function () {
   'use strict';
-  const C = window.STORE;
+  const C = window.STORE, DBH = window.WAJHA_DB;   /* db.js: Supabase عند الحاجة + الرقم المرجعي */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
   gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -65,6 +65,7 @@
   <div class="pack__head"><h3 class="pack__name">${esc(p.name)}</h3><p class="pack__tag">${esc(p.tagline)}</p></div>
   <div class="pack__price"><b>${fmt(p.price)}</b><small>${C.currency}</small><span class="pack__days">${esc(p.days)}</span></div>
   ${p.support ? `<div class="pack__support"><b>دعم مجاني ${p.support === 12 ? 'لمدة سنة' : p.support + ' شهر'}</b><span>${p.edits} تعديلات خلال السنة بعد الـ30 يوم المفتوحة</span></div>` : ''}
+  ${C.payments && C.payments.tamara && C.payments.tamara.enabled ? `<div class="pack__split">أو ${C.payments.tamara.instalments || 4} دفعات × ${Number(p.price / (C.payments.tamara.instalments || 4)).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${C.currency} بدون فوائد مع تمارا</div>` : ''}
   <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
   <button class="btn" type="button" data-order data-pack="${esc(p.name)}"><span>اطلب باقة ${esc(p.name)}</span><i>←</i></button>
 </article>`;
@@ -105,6 +106,7 @@
   <small style="color:var(--muted);font-size:12px;line-height:1.5">${esc(p.tagline)}</small>${CHK}</label>`).join('');
 
     $$('[data-wa]').forEach(a => a.href = `https://wa.me/${C.contact.whatsapp}`);
+    const cvAddon = C.addons && C.addons.cv; if (cvAddon) { $$('[data-addon-cv]').forEach(e => e.textContent = `${fmt(cvAddon.price)} ${C.currency}`); $$('[data-addon-cv-num]').forEach(e => e.textContent = '+' + fmt(cvAddon.price)); }
     $$('[data-mail]').forEach(a => { a.href = `mailto:${C.contact.email}`; if (a.dataset.mail === 'text') a.textContent = C.contact.email; });
     $$('[data-cal]').forEach(a => a.href = C.contact.calendar);
     /* روابط اختيارية: لو فاضية في config تختفي من الصفحة */
@@ -484,7 +486,7 @@ void main(){
     const open = (pre = {}) => {
       lastFocus = document.activeElement;
       restore(); check('world', pre.world); check('pack', pre.pack);
-      form.style.display = ''; done.classList.remove('is-on');
+      form.style.display = ''; done.classList.remove('is-on'); syncCv();
       el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('order-open'); lockScroll(true); freeze(true);
       go(0);
       if (!touch) setTimeout(() => { const f = $('input', steps[0]); f && f.focus({ preventScroll: true }); }, 650);
@@ -496,6 +498,36 @@ void main(){
     };
 
     const normalizePhone = p => { let d = (p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '966' + d.slice(1); if (d.startsWith('5') && d.length === 9) d = '966' + d; return d; };
+
+    /* ---- السيرة الذاتية: رفع الملف إلى Supabase Storage (bucket cvs) أو طلب إنشاء وحدة برسوم ---- */
+    const CV_UPLOAD = 'أرفعها الآن', CV_LATER = 'أرسلها لاحقًا', CV_MAKE = 'ما عندي، سوّوا لي وحدة';
+    const CV_PRICE = (C.addons && C.addons.cv && C.addons.cv.price) || 49;
+    const MIME = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+    const cvFile = $('#f-cvfile'), cvUpl = $('#cvUpl'), cvStatus = $('#cvStatus'), cvNote = $('#cvNote');
+    let cv = null;   /* { name, path, done, promise } */
+    const cvMode = () => { const r = $('input[name="cv"]:checked', form); return r ? r.value : CV_LATER; };
+    const syncCv = () => { const m = cvMode(); cvUpl.hidden = m !== CV_UPLOAD; cvNote.hidden = m !== CV_MAKE; };
+    const setCvStatus = (txt, state) => { cvStatus.textContent = txt || ''; ['is-done', 'is-err', 'is-busy'].forEach(c => cvUpl.classList.toggle(c, state === c.slice(3))); };
+    const resetCv = () => { cv = null; cvFile.value = ''; setCvStatus(''); };
+    cvFile.addEventListener('change', () => {
+      const f = cvFile.files && cvFile.files[0]; if (!f) return;
+      const m = f.name.match(/\.(pdf|docx?)$/i);
+      if (!m) { cv = null; setCvStatus('PDF أو Word فقط', 'err'); cvFile.value = ''; return; }
+      if (f.size > 10 * 1024 * 1024) { cv = null; setCvStatus('الملف أكبر من 10 ميجا', 'err'); cvFile.value = ''; return; }
+      const ext = m[1].toLowerCase();
+      const base = f.name.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'cv';
+      const path = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}/${base}.${ext}`;
+      const me = cv = { name: f.name, path, done: false };
+      if (!DBH || !DBH.ready()) { setCvStatus('أرسله واتساب بعد الطلب', 'err'); return; }
+      setCvStatus('جاري الرفع…', 'busy');
+      me.promise = DBH.load().then(db => db.storage.from('cvs').upload(path, f, { contentType: f.type || MIME[ext], upsert: false }))
+        .then(r => { if (r.error) throw r.error; if (cv === me) { me.done = true; setCvStatus(f.name, 'done'); if (cur === 2) summary(); } })
+        .catch(e => { console.warn('[wajha] cv upload failed:', e && e.message || e); me.failed = true; if (cv === me) { setCvStatus('ما انرفع، أرسله واتساب بعد الطلب', 'err'); if (cur === 2) summary(); } });
+    });
+    const cvLabel = d => d.cv === CV_MAKE ? `إنشاء سيرة ذاتية (+${fmt(CV_PRICE)} ${C.currency})`
+      : d.cv === CV_UPLOAD ? (cv && cv.done ? `مرفوعة: ${cv.name}` : cv && cv.failed ? `${cv.name} (ما انرفع، يرسلها واتساب)` : cv && cv.promise ? `${cv.name} (جاري الرفع)` : 'ما رفع ملف، يرسلها لاحقًا')
+      : 'يرسلها لاحقًا على واتساب';
+    const total = d => { const p = C.packages.find(p => p.name === d.pack); return (p ? p.price : 0) + (d.cv === CV_MAKE ? CV_PRICE : 0); };
     const validate = i => {
       let ok = true;
       $$('[data-req]', steps[i]).forEach(f => {
@@ -519,20 +551,40 @@ void main(){
         });
       } catch (e) {}
     };
-    const rows = d => [['الاسم', d.name], ['الجوال', d.phone], ['البريد', d.email || '—'], ['المجال', d.field], ['التصميم', d.world], ['الباقة', d.pack], ['اللغة', d.lang], ['الدومين', d.domain], ['التسليم', d.timing], ['روابط', d.links || '—'], ['ملاحظات', d.notes || '—']];
+    const rows = d => [['الاسم', d.name], ['الجوال', d.phone], ['البريد', d.email || '—'], ['المجال', d.field], ['التصميم', d.world], ['الباقة', d.pack], ['السيرة الذاتية', cvLabel(d)], ['اللغة', d.lang], ['الدومين', d.domain], ['التسليم', d.timing], ['روابط', d.links || '—'], ['ملاحظات', d.notes || '—'], ['الإجمالي', `${fmt(total(d))} ${C.currency}`]];
     const summary = () => { $('#orderSum').innerHTML = rows(data()).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join(''); };
-    const message = d => [`طلب جديد — ${C.brand.ar}`, ''].concat(rows(d).filter(r => r[1] !== '—').map(([k, v]) => `${k}: ${v}`)).join('\n');
+    const message = (d, ref) => [`طلب جديد — ${C.brand.ar}`, `رقم الطلب: ${ref}`, ''].concat(rows(d).filter(r => r[1] !== '—').map(([k, v]) => `${k}: ${v}`)).concat(['', `تابع طلبك: ${location.origin}/account/`]).join('\n');
+    const makeRef = () => (DBH && DBH.makeRef) ? DBH.makeRef() : 'WJ-' + Math.random().toString(36).slice(2, 7).toUpperCase().replace(/[01OI]/g, 'X');
+    /* حفظ الطلب في القاعدة (Supabase) في الخلفية: ما يوقف واتساب ولا الإيميل لو فشل */
+    const persist = (d, ref) => {
+      if (!DBH || !DBH.ready()) return;
+      const pack = C.packages.find(p => p.name === d.pack), snap = cv;
+      /* لو الملف لسا يترفع ننتظره (في الخلفية) عشان يدخل مساره مع الطلب */
+      Promise.resolve(snap && snap.promise).catch(() => {}).then(() => DBH.load()).then(db => db.rpc('create_order', {
+        p_ref: ref, p_name: d.name, p_phone: d.phoneIntl, p_email: d.email || null,
+        p_package: pack ? pack.id : d.pack, p_world: d.world,
+        p_cv_service: d.cv === CV_MAKE, p_cv_path: (snap && snap.done) ? snap.path : null,
+        p_details: { field: d.field, lang: d.lang, domain: d.domain, timing: d.timing, links: d.links, notes: d.notes, cv: d.cv, cv_name: snap ? snap.name : null }
+      })).then(r => { if (r.error) throw r.error; }).catch(e => console.warn('[wajha] order not saved:', e && e.message || e));
+    };
 
     const submit = () => {
       if (!validate(2)) return;
-      const d = data(), msg = message(d);
+      const d = data(), ref = makeRef(), msg = message(d, ref);
       const wa = `https://wa.me/${C.contact.whatsapp}?text=${encodeURIComponent(msg)}`;
-      $('#doneWa').href = wa;
+      const payNow = !!(DBH && DBH.payEnabled && DBH.payEnabled());
+      $('#doneWa').href = wa; $('#doneRef').textContent = ref;
+      /* لو الدفع الإلكتروني مفعّل: الزر الأساسي «ادفع الآن» وما نفتح واتساب تلقائيًا؛ وإلا نفس السلوك القديم */
+      const payBtn = $('#donePay'); payBtn.hidden = !payNow; payBtn.href = `pay/?ref=${ref}`;
+      $('#doneWa').classList.toggle('btn--ghost', payNow); $('#doneWa').classList.toggle('btn--accent', !payNow);
+      $('#doneWa span').textContent = payNow ? 'أرسل التفاصيل واتساب' : 'افتح واتساب';
+      $('#doneTxt').textContent = payNow ? 'ادفع الآن وتبدأ مدة التنفيذ من اليوم. ولو تفضّل تكلّمنا أول، أرسل التفاصيل واتساب ونرد عليك خلال 24 ساعة.' : 'إذا ما فتح واتساب تلقائيًا، اضغط الزر تحت وأرسل الرسالة الجاهزة. أرد عليك خلال 24 ساعة بعرض واضح وخطوة البداية.';
+      persist(d, ref); resetCv();
       /* success screen first, so nothing ever looks stuck */
       form.style.display = 'none'; done.classList.add('is-on'); body.scrollTop = 0;
       try { localStorage.removeItem(KEY); } catch (e) {}
       /* WhatsApp through a real link click (more reliable than window.open on phones) */
-      try {
+      if (!payNow) try {
         const a = document.createElement('a'); a.href = wa; a.target = '_blank'; a.rel = 'noopener';
         document.body.appendChild(a); a.click(); a.remove();
       } catch (e) {}
@@ -541,7 +593,7 @@ void main(){
         const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
         fetch(`https://formsubmit.co/ajax/${C.contact.email}`, {
           method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ _subject: `طلب بورتفوليو — ${d.name} — ${d.pack}`, _template: 'table', _captcha: 'false', ...Object.fromEntries(rows(d).map(([k, v]) => [k, v])), 'واتساب': `https://wa.me/${d.phoneIntl}` })
+          body: JSON.stringify({ _subject: `طلب ${ref} — ${d.name} — ${d.pack}`, _template: 'table', _captcha: 'false', 'رقم الطلب': ref, ...Object.fromEntries(rows(d).map(([k, v]) => [k, v])), 'واتساب': `https://wa.me/${d.phoneIntl}` })
         }).catch(() => {});
       } catch (e) {}
     };
@@ -556,7 +608,7 @@ void main(){
     $$('[data-back]', form).forEach(b => b.addEventListener('click', () => go(cur - 1)));
     form.addEventListener('submit', e => { e.preventDefault(); submit(); });
     form.addEventListener('input', e => { const f = e.target.closest('.field'); f && f.classList.remove('is-err'); save(); });
-    form.addEventListener('change', save);
+    form.addEventListener('change', e => { save(); if (e.target.name === 'cv') { syncCv(); if (cur === 2) summary(); } });
     return { open, close };
   })();
 

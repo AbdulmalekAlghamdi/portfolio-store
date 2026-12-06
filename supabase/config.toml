@@ -1,0 +1,30 @@
+# واجهة — إعدادات Supabase CLI (للنشر فقط: supabase functions deploy)
+# كل الدوال بدون تحقق JWT من المنصة لأن الويبهوك والخطّاف يجون بدون توكن Supabase؛ التحقق داخل كل دالة.
+project_id = "wajhah"
+
+[functions.moyasar-verify]
+verify_jwt = false
+
+[functions.moyasar-webhook]
+verify_jwt = false
+
+[functions.tamara-checkout]
+verify_jwt = false
+
+[functions.tamara-webhook]
+verify_jwt = false
+
+[functions.tamara-verify]
+verify_jwt = false
+
+[functions.send-sms]
+verify_jwt = false
+
+[functions.stream-checkout]
+verify_jwt = false
+
+[functions.stream-verify]
+verify_jwt = false
+
+[functions.stream-webhook]
+verify_jwt = false

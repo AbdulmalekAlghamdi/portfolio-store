@@ -1,3 +1,8 @@
 .DS_Store
 assets/work/glass-*.jpg
 assets/work/other-*.jpg
+
+# أسرار محلية لا تُرفع أبدًا
+supabase/.env*
+supabase/.temp/
+.claude/

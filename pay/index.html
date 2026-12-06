@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الدفع — واجهة | متجر البورتفوليو</title>
+<meta name="description" content="ادفع طلبك في واجهة: بطاقة أو مدى أو Apple Pay، أو قسّمها على 4 دفعات مع تمارا.">
+<meta name="theme-color" content="#07070f">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/brand/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.19.0/moyasar.css">
+<link rel="stylesheet" href="../css/store.css?v=11">
+<link rel="stylesheet" href="../css/account.css?v=2">
+<link rel="stylesheet" href="../css/pay.css?v=1">
+</head>
+<body class="acct pay is-ready" data-view="loading">
+
+<div class="acct-bg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hd">
+  <a class="hd__logo" href="../" aria-label="واجهة — الرئيسية"><img src="../assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"></a>
+  <div class="hd__r">
+    <a class="hd__btn" href="../account/">حسابي</a>
+    <a class="hd__btn" href="../">العودة للمتجر</a>
+  </div>
+</header>
+
+<main class="acct__main">
+
+  <section class="view is-on" data-view="loading" aria-live="polite"><div class="loader"><i></i><span id="loadMsg">لحظة…</span></div></section>
+
+  <!-- خطأ: طلب غير موجود / القاعدة غير جاهزة -->
+  <section class="view" data-view="fail">
+    <div class="auth">
+      <div class="eyebrow eyebrow--ar">الدفع</div>
+      <h1>ما لقينا <em>الطلب.</em></h1>
+      <p class="lead" id="failMsg">تأكد من الرابط أو ادخل برقم جوالك على صفحة «حسابي» وادفع من هناك.</p>
+      <div class="auth__row"><a class="btn btn--accent btn--sm" href="../account/"><span>حسابي</span><i>←</i></a><a class="btn btn--ghost btn--sm" data-wa href="#" target="_blank" rel="noopener"><span>كلّمنا واتساب</span><i>↗</i></a></div>
+    </div>
+  </section>
+
+  <!-- تم الدفع -->
+  <section class="view" data-view="paid">
+    <div class="auth auth--paid">
+      <div class="odone__ico"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h1>تم <em>الدفع.</em></h1>
+      <p class="lead">وصلنا مبلغ <b class="num" id="paidAmount"></b> لطلبك <b class="num" id="paidRef"></b>. طلبك صار قيد التنفيذ، ونتواصل معك خلال 24 ساعة نبدأ فيها على طول.</p>
+      <div class="auth__row"><a class="btn btn--accent btn--sm" href="../account/"><span>تابع طلبك</span><i>←</i></a><a class="btn btn--ghost btn--sm" data-wa href="#" target="_blank" rel="noopener"><span>كلّمنا واتساب</span><i>↗</i></a></div>
+    </div>
+  </section>
+
+  <!-- صفحة الدفع -->
+  <section class="view" data-view="pay">
+    <div class="pay__grid">
+      <aside class="pay__sum">
+        <div class="eyebrow eyebrow--ar">الدفع</div>
+        <h1>ادفع <em>طلبك.</em></h1>
+        <p class="pay__hello" id="payHello"></p>
+        <div class="bill">
+          <div class="bill__ref"><span>رقم الطلب</span><b class="num" id="billRef"></b></div>
+          <div class="bill__lines" id="billLines"></div>
+          <div class="bill__total"><span>الإجمالي</span><b><span class="num" id="billTotal"></span> <small>ر.س</small></b></div>
+        </div>
+        <p class="pay__note">الدفع آمن ومشفّر، وبيانات البطاقة تُعالَج عند بوابة الدفع المرخّصة ولا تمر عبر الموقع. <a href="../terms.html#refunds" target="_blank" rel="noopener">سياسة الاسترجاع</a></p>
+      </aside>
+
+      <div class="pay__methods">
+        <div class="pstat pstat--err" id="payErr" hidden></div>
+        <div class="pstat pstat--wait" id="payWait" hidden><i></i><span>نتأكد من الدفع…</span></div>
+
+        <div class="methods" id="methods" role="tablist" aria-label="طريقة الدفع">
+          <label class="method" data-m="card" hidden><input type="radio" name="m" value="card"><span class="method__t"><b>بطاقة · مدى · Apple Pay</b><small>ادفع كامل المبلغ الآن</small></span><span class="method__logos"><i class="lg lg--mada">mada</i><i class="lg">VISA</i><i class="lg">MC</i><i class="lg lg--ap" hidden>Pay</i></span></label>
+          <label class="method" data-m="tamara" hidden><input type="radio" name="m" value="tamara"><span class="method__t"><b>قسّمها مع تمارا</b><small id="tamaraSplit">4 دفعات بدون فوائد ولا رسوم</small></span><span class="method__logos"><i class="lg lg--tamara">tamara</i></span></label>
+          <label class="method" data-m="tabby" hidden><input type="radio" name="m" value="tabby"><span class="method__t"><b>قسّمها مع تابي</b><small>4 دفعات بدون فوائد</small></span><span class="method__logos"><i class="lg lg--tabby">tabby</i></span></label>
+          <label class="method" data-m="bank" hidden><input type="radio" name="m" value="bank"><span class="method__t"><b>تحويل بنكي</b><small>حوّل المبلغ وأرسل لنا الإيصال</small></span><span class="method__logos"><i class="lg">IBAN</i></span></label>
+        </div>
+
+        <div class="panel" data-p="card" hidden>
+          <div class="stream-box" id="streamBox" hidden>
+            <p class="panel__txt">تنتقل لصفحة دفع آمنة، تدخل بيانات بطاقتك أو تدفع بـ Apple Pay، وترجع لنا والطلب مدفوع.</p>
+            <button class="btn btn--accent" type="button" id="streamBtn"><span>ادفع بالبطاقة</span><i>←</i></button>
+          </div>
+          <div class="mysr-wrap" id="mysrWrap" hidden><div class="mysr-form" id="mysr"></div></div>
+        </div>
+        <div class="panel" data-p="tamara" hidden>
+          <p class="panel__txt">تنتقل لصفحة تمارا، توافق على الخطة، وترجع لنا والطلب مدفوع. أول دفعة اليوم والباقي كل شهر، بدون فوائد ولا رسوم تأخير مخفية.</p>
+          <button class="btn btn--accent" type="button" id="tamaraBtn"><span>ادفع مع تمارا</span><i>←</i></button>
+        </div>
+        <div class="panel" data-p="tabby" hidden>
+          <p class="panel__txt">تنتقل لصفحة تابي وترجع لنا والطلب مدفوع.</p>
+          <button class="btn btn--accent" type="button" id="tabbyBtn" disabled><span>قريبًا</span><i>←</i></button>
+        </div>
+        <div class="panel" data-p="bank" hidden>
+          <div class="kv" id="bankKv"></div>
+          <p class="panel__txt">بعد التحويل أرسل لنا الإيصال واتساب مع رقم الطلب، ونأكّد لك الدفع خلال ساعات العمل.</p>
+          <a class="btn btn--accent" id="bankWa" href="#" target="_blank" rel="noopener"><span>أرسلت الحوالة</span><i>↗</i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ft">
+  <div class="ft__brand"><img class="ft__logo" src="../assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"><span>متجر البورتفوليو · صُمّم وبُني في السعودية</span><span class="ft__verified"><svg viewBox="0 0 24 24"><path d="M12 2.5 19 5.5v6c0 4.6-3 8.3-7 9.5-4-1.2-7-4.9-7-9.5v-6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg>متجر موثّق لدى المركز السعودي للأعمال</span></div>
+  <nav><a href="../#packages">الباقات</a><a href="../account/">حسابي</a><a href="../terms.html">الشروط والأحكام</a></nav>
+  <span>© <span id="year">2026</span> · <span data-tagline>بورتفوليو يتكلّم عنك</span></span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.moyasar.com/mpf/1.19.0/moyasar.js" defer></script>
+<script src="../js/config.js?v=13"></script>
+<script src="../js/db.js?v=3"></script>
+<script src="../js/pay.js?v=2" defer></script>
+</body>
+</html>

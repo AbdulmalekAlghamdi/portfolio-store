@@ -14,6 +14,11 @@
 | `assets/brand/` | الشعار للويب (`wordmark-dark.png` / `wordmark-light.png` / `mark-dark.png`)، الأيقونات (favicon + apple-touch-icon)، وصورة المشاركة `og.png`. |
 | `brand/` | دليل الهوية كما هو: `README.md` (الرسالة، الصوت، العبارات المعتمدة، الجمهور)، `tokens.css` / `tokens.json` (الألوان والخطوط والمسافات)، `components.css` (الزر، الكبسولة، البطاقة، التوهج، الرقم الكبير)، و`logos/` الأصلية بدقة عالية. |
 | `terms.html` + `css/legal.css` | صفحة الشروط والأحكام وسياسة الخصوصية والاسترجاع (مطلوبة لبوابات الدفع). الاسم والمدينة ورقم وثيقة العمل الحر وتاريخ التحديث من `config.js → legal`. |
+| `account/` + `css/account.css` + `js/account.js` | صفحة «حسابي» (wajhah.site/account): دخول برقم الجوال وكود، «طلباتي» للعميل، ولوحة الأدمن لرقمك على نفس الرابط. |
+| `js/db.js` | تحميل مكتبة Supabase عند الحاجة فقط + أدوات مشتركة (تنسيق الجوال، الرقم المرجعي WJ-XXXXX، أسماء الحالات). |
+| `supabase/schema.sql` | قاعدة البيانات: الباقات، الأدمن، الطلبات، المدفوعات، دوال `create_order` / `order_for_payment` / `record_payment`، مخزن السير الذاتية، والصلاحيات (RLS). يُلصق مرة وحدة في SQL Editor. |
+| `pay/` + `css/pay.css` + `js/pay.js` | صفحة الدفع (wajhah.site/pay/?ref=WJ-XXXXX): ملخّص الطلب وطرق الدفع (مُيسّر، تمارا، تابي لاحقًا، تحويل بنكي) والتحقق بعد الرجوع من البوابة. |
+| `supabase/functions/` | دوال Supabase Edge Functions (الجزء السرّي من الدفع والرسائل): `moyasar-verify`، `moyasar-webhook`، `tamara-checkout`، `tamara-webhook`، `tamara-verify`، `send-sms`. تُنشر بـ Supabase CLI (`supabase/config.toml`). |
 
 ## الهوية
 
@@ -33,8 +38,81 @@
 
 ## وين توصل الطلبات؟
 
-- **واتساب**: عند الإرسال يفتح `wa.me/<رقمك>` برسالة جاهزة فيها كل تفاصيل الطلب. الرقم في `config.js → contact.whatsapp`.
+كل طلب ياخذ رقم مرجعي مثل `WJ-7K3P9` يظهر للعميل وفي الرسالة والإيميل ولوحة الأدمن.
+
+- **واتساب**: عند الإرسال يفتح `wa.me/<رقمك>` برسالة جاهزة فيها رقم الطلب وكل تفاصيله. الرقم في `config.js → contact.whatsapp`.
 - **إيميل** (نسخة احتياطية): يُرسل عبر FormSubmit إلى `contact.email`. أول مرة يجيك إيميل تفعيل من FormSubmit، اضغط رابط التفعيل مرة وحدة وبعدها كل الطلبات توصل تلقائيًا.
+- **قاعدة البيانات** (Supabase): يُحفظ الطلب عبر دالة `create_order` في الخلفية، ويظهر في لوحة الأدمن وفي «طلباتي» عند العميل. لو فشل الحفظ (لا إنترنت مثلًا) واتساب والإيميل يشتغلون عادي.
+- **السيرة الذاتية**: في الخطوة الأخيرة من الطلب ثلاث خيارات: يرفعها الآن (PDF أو Word حتى 10 ميجا، تُرفع فورًا إلى مخزن `cvs` الخاص في Supabase ويُحمّلها الأدمن من درج الطلب برابط موقّع)، يرسلها لاحقًا على واتساب، أو «ما عندي، سوّوا لي وحدة» وتُضاف 49 ر.س على الطلب (السعر في `config.js → addons.cv` للعرض، وفي جدول `addons` بالقاعدة للحساب الفعلي). الإجمالي يظهر في ملخّص الطلب والرسالة.
+
+## حسابي ولوحة الأدمن (Supabase)
+
+صفحة وحدة `account/` بنفس الرابط للكل: يكتب الزائر جواله، يوصله كود من 6 أرقام، ويدخل. لو رقمه في جدول `admins` تفتح له لوحة الأدمن (إحصائيات الشهر، كل الطلبات، تغيير الحالة والدفع والملاحظات)، وإلا يشوف طلباته فقط.
+
+**التفعيل (مرة وحدة):**
+
+1. **القاعدة**: Supabase → SQL Editor → الصق محتوى `supabase/schema.sql` كامل → Run. إعادة تشغيله آمنة. (لو شغّلته قبل إضافة Stream، شغّل `supabase/stream.sql` فوقه.)
+2. **الإعدادات في الموقع**: `config.js → supabase` فيه رابط المشروع والمفتاح العام `sb_publishable_…`. هذا المفتاح مصمّم ليكون عامًا، والحماية من الصلاحيات (RLS) داخل القاعدة: الزائر يرسل طلب فقط، العميل يقرأ طلباته فقط، والأدمن يقرأ ويعدّل الكل. **لا تحط أبدًا** `sb_secret_…` ولا `service_role` في أي ملف هنا.
+3. **إرسال الأكواد**: Authentication → Sign In / Providers → Phone → فعّله، ثم اربط خطّاف Send SMS بدالة `send-sms` (قسم «رسائل الكود» تحت). بدون هذي الخطوة صفحة الدخول تعرض «إرسال الأكواد غير مفعّل بعد».
+4. **أرقام الأدمن**: في `schema.sql` رقمك مسجّل في جدول `admins` (بصيغة `9665XXXXXXXX` بدون +). لإضافة رقم ثاني: `insert into public.admins (phone, name) values ('9665…', 'الاسم');` من SQL Editor.
+5. **الأسعار**: مبلغ الطلب يُحسب من جدول `packages` في القاعدة (مو من المتصفح). لو غيّرت سعر في `config.js` غيّره كذلك: `update public.packages set price = 399 where id = 'hudoor';` ونفس الشي لخدمة السيرة الذاتية: `update public.addons set price = 49 where id = 'cv';`
+
+**حالات الطلب**: `new` جديد → `paid` مدفوع → `in_progress` قيد التنفيذ → `delivered` تم التسليم، أو `cancelled` ملغي. **حالات الدفع**: `unpaid` / `pending` / `paid` / `refunded` / `failed`، وطريقة الدفع `moyasar` / `tamara` / `tabby` / `bank`. تغيير حالة الدفع إلى «مدفوع» يسجّل تاريخ الدفع تلقائيًا ويحوّل الطلب من «جديد» إلى «مدفوع».
+
+## الدفع (Stream + تمارا)
+
+بعد إرسال الطلب يظهر زر «ادفع الآن» (لو فيه طريقة دفع مفعّلة في `config.js → payments`) يفتح `pay/?ref=WJ-XXXXX`. الصفحة تجيب مبلغ الطلب من القاعدة (`order_for_payment`)، والعميل يختار:
+
+- **بطاقة / مدى / Apple Pay** عبر **Stream** (streampay.sa): زر «ادفع بالبطاقة» يستدعي `stream-checkout` اللي تنشئ (مرة وحدة) منتجًا في Stream لكل باقة وللسيرة الذاتية بنفس أسعار القاعدة، ثم رابط دفع للطلب (`max_number_of_payments: 1`، الرقم المرجعي في `custom_metadata.ref`) وتحوّل العميل لصفحة Stream. بعد الدفع يرجع لـ `pay/?ref=…&stream=success&payment_id=…` وتستدعي `stream-verify` (تجلب العملية من Stream وتقارن المبلغ وتسجّلها). وويبهوك `stream-webhook` (توقيع HMAC بسر `STREAM_WEBHOOK_SECRET`) يغطّي لو العميل ما رجع.
+- **مُيسّر** (اختياري، معطّل): الكود باقٍ لو تحوّلت له يومًا؛ يكفي وضع المفتاح العام في `payments.moyasar.key` وإطفاء `payments.stream.enabled`.
+- **تمارا**: زر يستدعي `tamara-checkout` (تنشئ جلسة عند تمارا وترجّع رابطها) → العميل يوافق عند تمارا → يرجع لـ `pay/?ref=…&tamara=success` وتستدعي `tamara-verify` (تجلب الطلب من تمارا وتسوّي authorise ثم capture وتسجّل الدفع). وويبهوك `tamara-webhook` يسوّي نفس الشي لو العميل ما رجع.
+- **تحويل بنكي**: يظهر لو عبّيت `payments.bank` (الآيبان)، مع زر واتساب لإرسال الإيصال، والأدمن يغيّر حالة الدفع يدويًا.
+- **تابي**: مخفي (`payments.tabby.enabled: false`) لين يوصل حساب التاجر.
+
+مبلغ الدفع يُقارن دائمًا بمبلغ الطلب في القاعدة؛ لو اختلف ما يُعتبر الطلب مدفوعًا وتنكتب ملاحظة للأدمن.
+
+### نشر الدوال (مرة وحدة، ثم عند أي تعديل)
+
+```bash
+brew install supabase/tap/supabase
+```
+
+```bash
+supabase login
+```
+
+```bash
+supabase functions deploy --project-ref dkkizlymvfogstopvjyp
+```
+
+### الأسرار (Supabase → Edge Functions → Secrets)
+
+أسهل طريقة: عبّي الملف المحلي `supabase/.env.secrets` (مستثنى من Git) ثم:
+
+```bash
+supabase secrets set --env-file supabase/.env.secrets --project-ref dkkizlymvfogstopvjyp
+```
+
+أو أضفها يدويًا من اللوحة:
+
+| الاسم | من وين |
+|---|---|
+| `STREAM_API_KEY` / `STREAM_API_SECRET` | app.streampay.sa → Settings → API Keys → Create Key Pair (المفتاح والسر؛ الدالة تبني منهما x-api-key) |
+| `STREAM_WEBHOOK_SECRET` | app.streampay.sa → Settings → Webhooks → أضف `https://dkkizlymvfogstopvjyp.supabase.co/functions/v1/stream-webhook` بأحداث PAYMENT_SUCCEEDED / FAILED / CANCELED / EXPIRED / REFUNDED، وانسخ secret_key اللي يعطيك |
+| `MOYASAR_SECRET_KEY` / `MOYASAR_WEBHOOK_SECRET` | فقط لو فعّلت مُيسّر بدل Stream |
+| `TAMARA_API_TOKEN` | إيميل تمارا / بوابة الشركاء → API Token |
+| `TAMARA_NOTIFICATION_TOKEN` | نفس المكان → Notification Token |
+| `TAMARA_API_URL` | `https://api.tamara.co` (الحساب الحالي مباشر)، أو `https://api-sandbox.tamara.co` لحساب تجريبي |
+| `TAMARA_PAYMENT_TYPE` | اختياري: `PAY_BY_INSTALMENTS` لو «الدفع الموحّد» غير مفعّل في حسابك (وإلا اتركه) |
+| `SITE_URL` | `https://wajhah.site` |
+| `SEND_SMS_HOOK_SECRET` | من Authentication → Hooks → Send SMS بعد Generate secret |
+| `AUTHENTICA_API_KEY` | مفتاح API من portal.authentica.sa (مزوّد الرسائل). اختياري: `AUTHENTICA_TEMPLATE_ID` رقم القالب و`AUTHENTICA_METHOD` (sms أو whatsapp) |
+
+وفي بوابة شركاء تمارا: Settings → Webhooks → أضف `https://dkkizlymvfogstopvjyp.supabase.co/functions/v1/tamara-webhook` (نوع Order، الأحداث Approved وAuthorised وCaptured وDeclined وExpired وCanceled).
+
+### رسائل الكود (SMS) عبر Authentica بدون Twilio
+
+Supabase يرسل الكود عبر خطّاف «Send SMS»: Authentication → Hooks → Send SMS → نوع HTTPS → الرابط `https://dkkizlymvfogstopvjyp.supabase.co/functions/v1/send-sms` → Generate secret → انسخه إلى السر `SEND_SMS_HOOK_SECRET`. الدالة تتحقق من توقيع Supabase ثم تستدعي Authentica (`POST /api/v2/send-otp` مع حقل `otp`) فيرسل الكود بقالبك واسم المرسل المسجّل عندك، وSupabase هو اللي يتحقق من الكود. لازم يكون مزوّد Phone مفعّلًا في Authentication → Providers (لو طلب بيانات Twilio اكتب أي قيم، الخطّاف هو اللي يرسل).
 
 ## المعاينة محليًا
 
@@ -60,4 +138,4 @@ git add -A && git commit -m "وصف التعديل" && git push origin main
 
 الختم الرسمي من المركز (`<div class="sbc-verify-seal" data-token=…>` + `seal.js`) ما زال في الصفحة لكن مخفيًا بصريًا، لأن ملفات الخط داخله ما تتحمّل من سيرفر المركز فيظهر بخط النظام. لو احتجت تُظهره كما هو احذف سطر `.sbc-seal-frame{…}` من `store.css`. الـtoken عام ومخصّص للعرض فقط (ليس سرًا).
 
-> لا يحتوي المشروع على أي مفاتيح أو أسرار: الموقع ثابت بالكامل، والطلبات تُرسل عبر واتساب وخدمة FormSubmit بالبريد العام فقط.
+> لا يحتوي المشروع على أي مفاتيح سرية: الموقع ثابت بالكامل، ومفتاح Supabase الموجود في `config.js` هو المفتاح العام (publishable) المصمّم للعرض في المتصفح، والصلاحيات محكومة من القاعدة (RLS). المفاتيح السرية (Supabase secret، مُيسّر، تمارا، Twilio) تبقى في إعدادات Supabase فقط.

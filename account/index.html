@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حسابي — واجهة | متجر البورتفوليو</title>
+<meta name="description" content="ادخل برقم جوالك وتابع طلبك: حالة الدفع والتنفيذ والتسليم.">
+<meta name="theme-color" content="#07070f">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/brand/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/store.css?v=11">
+<link rel="stylesheet" href="../css/account.css?v=2">
+</head>
+<body class="acct is-ready" data-view="loading">
+
+<div class="acct-bg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hd">
+  <a class="hd__logo" href="../" aria-label="واجهة — الرئيسية"><img src="../assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"></a>
+  <div class="hd__r">
+    <button class="hd__btn" id="signOut" type="button" hidden>خروج</button>
+    <a class="hd__btn" href="../">العودة للمتجر</a>
+  </div>
+</header>
+
+<main class="acct__main">
+
+  <!-- تحميل -->
+  <section class="view is-on" data-view="loading" aria-live="polite">
+    <div class="loader"><i></i><span>لحظة…</span></div>
+  </section>
+
+  <!-- خطأ عام (الربط غير مكتمل / لا إنترنت) -->
+  <section class="view" data-view="fail">
+    <div class="auth">
+      <div class="eyebrow eyebrow--ar">حسابي</div>
+      <h1>تعذّر <em>الدخول.</em></h1>
+      <p class="lead" id="failMsg">صار خطأ، جرّب مرة ثانية.</p>
+      <div class="auth__row"><a class="btn btn--ghost btn--sm" data-wa href="#" target="_blank" rel="noopener"><span>كلّمنا واتساب</span><i>↗</i></a><button class="btn btn--sm" type="button" id="retry"><span>جرّب مرة ثانية</span><i>↻</i></button></div>
+    </div>
+  </section>
+
+  <!-- الدخول: الجوال ثم الكود -->
+  <section class="view" data-view="login">
+    <div class="auth">
+      <div class="eyebrow eyebrow--ar">حسابي</div>
+      <h1>ادخل <em>برقم جوالك.</em></h1>
+      <p class="lead">نرسل لك كود من 6 أرقام وتدخل مباشرة. بدون إيميل ولا كلمة مرور.</p>
+
+      <form class="auth__form" id="phoneForm" novalidate>
+        <div class="field" data-req>
+          <label for="a-phone">رقم الجوال</label>
+          <div class="phone"><span class="phone__cc">+966</span><input id="a-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="5xxxxxxxx" maxlength="14" required></div>
+          <span class="field__err">رقم سعودي صحيح، مثل 05xxxxxxxx</span>
+        </div>
+        <button class="btn btn--accent" type="submit" id="phoneBtn"><span>أرسل الكود</span><i>←</i></button>
+        <p class="auth__err" id="phoneErr" role="alert"></p>
+      </form>
+
+      <form class="auth__form" id="codeForm" hidden novalidate>
+        <div class="field">
+          <label for="a-code">الكود اللي وصلك على <b class="num" id="codeTo"></b></label>
+          <input class="code" id="a-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
+        </div>
+        <button class="btn btn--accent" type="submit" id="codeBtn"><span>دخول</span><i>←</i></button>
+        <div class="auth__meta"><button class="auth__link" type="button" id="resend">أعد إرسال الكود</button><button class="auth__link" type="button" id="changePhone">غيّر الرقم</button></div>
+        <p class="auth__err" id="codeErr" role="alert"></p>
+      </form>
+
+      <p class="auth__note">بدخولك توافق على <a href="../terms.html" target="_blank" rel="noopener">الشروط والأحكام</a> و<a href="../terms.html#privacy" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>
+    </div>
+  </section>
+
+  <!-- العميل: طلباتي -->
+  <section class="view" data-view="customer">
+    <header class="acct__head">
+      <div class="eyebrow eyebrow--ar">طلباتي</div>
+      <h1>أهلًا <em id="custName">بك.</em></h1>
+      <p class="lead"><span class="num" id="custPhone"></span></p>
+    </header>
+    <div class="orders" id="myOrders"></div>
+    <div class="empty" id="myEmpty" hidden>
+      <b>ما عندك طلبات بعد.</b>
+      <span>اختر عالمك وباقتك، وطلبك يظهر هنا بحالته أول بأول.</span>
+      <a class="btn btn--accent btn--sm" href="../#worlds"><span>اطلب موقعك</span><i>←</i></a>
+    </div>
+    <div class="help"><span>تحتاج شي بخصوص طلبك؟</span><a data-wa href="#" target="_blank" rel="noopener">كلّمنا واتساب ↗</a></div>
+  </section>
+
+  <!-- الأدمن -->
+  <section class="view" data-view="admin">
+    <header class="acct__head acct__head--row">
+      <div>
+        <div class="eyebrow eyebrow--ar">لوحة الأدمن</div>
+        <h1>الطلبات <em>كلها.</em></h1>
+      </div>
+      <button class="hd__btn" type="button" id="refresh">تحديث</button>
+    </header>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <div class="chips" id="filters">
+        <label class="chip"><input type="radio" name="f" value="all" checked><span>الكل</span></label>
+        <label class="chip"><input type="radio" name="f" value="new"><span>جديد</span></label>
+        <label class="chip"><input type="radio" name="f" value="paid"><span>مدفوع</span></label>
+        <label class="chip"><input type="radio" name="f" value="in_progress"><span>قيد التنفيذ</span></label>
+        <label class="chip"><input type="radio" name="f" value="delivered"><span>تم التسليم</span></label>
+        <label class="chip"><input type="radio" name="f" value="cancelled"><span>ملغي</span></label>
+      </div>
+      <input class="search" id="search" type="search" placeholder="ابحث بالاسم أو الجوال أو رقم الطلب" autocomplete="off">
+    </div>
+    <div class="tbl" id="adminOrders"></div>
+    <div class="empty" id="adminEmpty" hidden><b>ما فيه طلبات هنا.</b><span>أول طلب يوصل من الموقع يظهر مباشرة.</span></div>
+  </section>
+
+</main>
+
+<footer class="ft">
+  <div class="ft__brand"><img class="ft__logo" src="../assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"><span>متجر البورتفوليو · صُمّم وبُني في السعودية</span></div>
+  <nav><a href="../#worlds">العوالم</a><a href="../#packages">الباقات</a><a href="../terms.html">الشروط والأحكام</a></nav>
+  <span>© <span id="year">2026</span> · <span data-tagline>بورتفوليو يتكلّم عنك</span></span>
+</footer>
+
+<!-- تفاصيل طلب (أدمن) -->
+<div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب">
+  <div class="drawer__bg" id="drawerBg"></div>
+  <div class="drawer__panel">
+    <div class="drawer__hd"><b id="dRef" class="num">WJ-</b><button class="order__x" id="drawerX" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer__body" id="dBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/config.js?v=13"></script>
+<script src="../js/db.js?v=3"></script>
+<script src="../js/account.js?v=3"></script>
+</body>
+</html>

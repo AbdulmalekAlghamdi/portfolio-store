@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-<link rel="stylesheet" href="css/store.css?v=9">
+<link rel="stylesheet" href="css/store.css?v=11">
 </head>
 <body class="is-loading">
 
@@ -50,7 +50,7 @@
       <a href="#faq-sec"><span>04</span>الأسئلة</a>
       <button type="button" data-order><span>05</span>اطلب موقعك</button>
     </nav>
-    <div class="menu__meta"><span data-tagline>بورتفوليو يتكلّم عنك</span><a data-wa href="#" target="_blank" rel="noopener">واتساب</a><a data-mail href="#">إيميل</a><a data-li href="#" target="_blank" rel="noopener">لينكدإن</a><a data-cal href="#" target="_blank" rel="noopener">احجز مكالمة</a><a href="terms.html">الشروط والأحكام</a></div>
+    <div class="menu__meta"><span data-tagline>بورتفوليو يتكلّم عنك</span><a data-wa href="#" target="_blank" rel="noopener">واتساب</a><a data-mail href="#">إيميل</a><a data-li href="#" target="_blank" rel="noopener">لينكدإن</a><a data-cal href="#" target="_blank" rel="noopener">احجز مكالمة</a><a href="account/">حسابي</a><a href="terms.html">الشروط والأحكام</a></div>
   </div>
 </div>
 
@@ -59,6 +59,7 @@
   <a class="hd__logo" href="#top" aria-label="واجهة — الرئيسية"><img src="assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"></a>
   <div class="hd__r">
     <button class="hd__btn hd__btn--order" type="button" data-order>اطلب موقعك</button>
+    <a class="hd__btn hd__user" href="account/" aria-label="حسابي" title="حسابي"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.4c1.3-3.3 4-4.9 7.2-4.9s5.9 1.6 7.2 4.9"/></svg></a>
     <button class="hd__btn hd__menu" id="menuBtn" type="button" aria-label="القائمة"><span></span><span></span></button>
   </div>
 </header>
@@ -171,7 +172,7 @@
       <p class="lead">ثلاث باقات واضحة، بدون رسوم مخفية. كل الأسعار شاملة التصميم والبرمجة والرفع، وتقدر تبدأ بالصغيرة وترقّي بعدين.</p>
     </div>
     <div class="packs" id="packs"></div>
-    <p class="packs__note">الأسعار بالريال السعودي، وكل الباقات تشمل سنة دعم مجاني. دفع إلكتروني فوري عبر الموقع، أو تحويل بنكي على دفعتين. <a class="link" href="terms.html#refunds">سياسة الاسترجاع</a></p>
+    <p class="packs__note">الأسعار بالريال السعودي، وكل الباقات تشمل سنة دعم مجاني. ما عندك سيرة ذاتية؟ نكتبها لك بـ <span data-addon-cv>49 ر.س</span>. دفع إلكتروني فوري عبر الموقع، أو تحويل بنكي على دفعتين. <a class="link" href="terms.html#refunds">سياسة الاسترجاع</a></p>
   </div>
 </section>
 
@@ -221,7 +222,7 @@
 
 <footer class="ft wrap">
   <div class="ft__brand"><img class="ft__logo" src="assets/brand/wordmark-dark.png" alt="واجهة" width="1200" height="401"><span>متجر البورتفوليو · صُمّم وبُني في السعودية</span><span class="ft__verified"><svg viewBox="0 0 24 24"><path d="M12 2.5 19 5.5v6c0 4.6-3 8.3-7 9.5-4-1.2-7-4.9-7-9.5v-6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg>متجر موثّق لدى المركز السعودي للأعمال</span></div>
-  <nav><a href="#worlds">العوالم</a><a href="#packages">الباقات</a><a href="#process">كيف نشتغل</a><a href="#faq-sec">الأسئلة</a><a href="terms.html">الشروط والأحكام</a><a data-li href="#" target="_blank" rel="noopener">لينكدإن</a></nav>
+  <nav><a href="#worlds">العوالم</a><a href="#packages">الباقات</a><a href="#process">كيف نشتغل</a><a href="#faq-sec">الأسئلة</a><a href="account/">حسابي</a><a href="terms.html">الشروط والأحكام</a><a data-li href="#" target="_blank" rel="noopener">لينكدإن</a></nav>
   <span>© <span id="year">2026</span> · <span data-tagline>بورتفوليو يتكلّم عنك</span></span>
 </footer>
 
@@ -277,6 +278,21 @@
         <!-- step 3 -->
         <div class="ostep">
           <h3 class="ostep__title">تفاصيل أخيرة<small>كل شي هنا اختياري، بس يساعدني أرد عليك بعرض أدق.</small></h3>
+          <div class="field" id="cvField">
+            <label>السيرة الذاتية</label>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="cv" value="أرفعها الآن" checked><span>أرفعها الآن</span></label>
+              <label class="chip"><input type="radio" name="cv" value="أرسلها لاحقًا"><span>أرسلها لاحقًا على واتساب</span></label>
+              <label class="chip"><input type="radio" name="cv" value="ما عندي، سوّوا لي وحدة"><span>ما عندي، سوّوا لي وحدة<b><span data-addon-cv-num>+49</span><small>ر.س</small></b></span></label>
+            </div>
+            <label class="upl" id="cvUpl" for="f-cvfile">
+              <input id="f-cvfile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+              <i><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></i>
+              <span class="upl__t"><b>اختر ملف سيرتك الذاتية</b><small>PDF أو Word، حتى 10 ميجا</small></span>
+              <span class="upl__st" id="cvStatus"></span>
+            </label>
+            <p class="cv__note" id="cvNote" hidden>نكتب لك سيرة ذاتية احترافية من معلوماتك ونسلّمها لك مع الموقع، وتُضاف <b data-addon-cv>49 ر.س</b> على قيمة الطلب.</p>
+          </div>
           <div class="frow">
             <div class="field"><label for="f-timing">متى تبيه جاهز؟</label>
               <select id="f-timing" name="timing"><option>بأسرع وقت</option><option selected>خلال أسبوعين</option><option>خلال شهر</option><option>مرن</option></select>
@@ -297,11 +313,14 @@
       <div class="odone" id="orderDone">
         <div class="odone__ico"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
         <h3>وصلني طلبك.</h3>
-        <p>إذا ما فتح واتساب تلقائيًا، اضغط الزر تحت وأرسل الرسالة الجاهزة. أرد عليك خلال 24 ساعة بعرض واضح وخطوة البداية.</p>
+        <p class="odone__ref">رقم طلبك <b id="doneRef" class="num"></b></p>
+        <p id="doneTxt">إذا ما فتح واتساب تلقائيًا، اضغط الزر تحت وأرسل الرسالة الجاهزة. أرد عليك خلال 24 ساعة بعرض واضح وخطوة البداية.</p>
         <div class="odone__row">
+          <a class="btn btn--accent btn--sm" id="donePay" href="#" hidden><span>ادفع الآن</span><i>←</i></a>
           <a class="btn btn--accent btn--sm" id="doneWa" href="#" target="_blank" rel="noopener"><span>افتح واتساب</span><i>↗</i></a>
           <a class="btn btn--ghost btn--sm" data-cal href="#" target="_blank" rel="noopener"><span>احجز مكالمة</span><i>↗</i></a>
         </div>
+        <a class="odone__more" href="account/">تابع حالة طلبك من «حسابي» برقم جوالك ↗</a>
       </div>
     </div>
   </div>
@@ -311,8 +330,9 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script src="js/config.js?v=10"></script>
-<script src="js/store.js?v=7"></script>
+<script src="js/config.js?v=13"></script>
+<script src="js/db.js?v=3"></script>
+<script src="js/store.js?v=10"></script>
 <!-- ختم «متجر موثّق» بخط الموقع وهويته؛ يفتح بطاقة فيها شهادة التوثيق ورمز QR ورابط التحقق من المركز السعودي للأعمال (رقم الشهادة والرابط في config.js → legal.sbc) -->
 <div class="seal" id="seal">
   <button class="seal__btn" type="button" aria-expanded="false" aria-controls="sealCard"><span class="seal__chip"><img src="assets/brand/sbc-emblem.svg" alt="" width="41" height="45"></span><span>متجر موثّق</span></button>
