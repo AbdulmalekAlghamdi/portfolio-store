@@ -26,7 +26,12 @@
   function toast(msg, err) { var t = $('#toast'); t.textContent = msg; t.classList.toggle('is-err', !!err); t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('is-on'); }, 2600); }
   function setErr(msg) { var e = $('#payErr'); e.textContent = msg || ''; e.hidden = !msg; }
   function setWait(on, msg) { var w = $('#payWait'); w.hidden = !on; if (msg) $('span', w).textContent = msg; }
-  function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.disabled = on; }
+  /* أثناء الانتظار يتغيّر نص الزر عشان يعرف العميل إن الصفحة تشتغل (التحويل للبوابة ياخذ ثواني) */
+  function busy(btn, on) {
+    btn.classList.toggle('is-busy', on); btn.disabled = on;
+    var t = btn.querySelector('span'); if (!t) return;
+    if (on) { t.dataset.txt = t.textContent; t.textContent = 'لحظة، نحوّلك لصفحة الدفع…'; } else if (t.dataset.txt) { t.textContent = t.dataset.txt; }
+  }
 
   /* ---------- جلب الطلب ---------- */
   function loadOrder(r) {
