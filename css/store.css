@@ -192,8 +192,9 @@ body.menu-open .menu__links :is(a,button):nth-child(5){transition-delay:.24s}
 .hud__corner b{font-weight:400;font-size:15px;color:var(--muted)}
 .hud__corner--tl{left:var(--gut);top:calc(var(--gut) + 86px)}
 .hud__corner--tr{right:var(--gut);top:calc(var(--gut) + 86px)}
-.hud__corner--bl{left:var(--gut);bottom:var(--gut)}
-.hud__corner--br{right:var(--gut);bottom:var(--gut)}
+/* الركنان السفليان مرفوعان عشان ما يتداخلان مع ختم «متجر موثّق» أسفل يسار الصفحة */
+.hud__corner--bl{left:var(--gut);bottom:calc(var(--gut) + 48px)}
+.hud__corner--br{right:var(--gut);bottom:calc(var(--gut) + 48px)}
 .hud__rail{position:absolute;top:50%;transform:translateY(-50%);display:grid;gap:22px}
 .hud__rail--l{left:var(--gut)}
 .hud__rail--r{right:var(--gut);text-align:right}
@@ -371,6 +372,8 @@ body.in-worlds .pnav{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .ft{padding:30px 0 calc(30px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font:400 12px/1.6 var(--body);color:var(--muted)}
 .ft__brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .ft__logo{height:40px;width:auto}
+.ft__verified{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font:500 12px/1 var(--body);color:var(--ink-2)}
+.ft__verified svg{width:14px;height:14px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ft nav{display:flex;gap:20px}
 .ft nav a:hover{color:var(--ink)}
 @media(max-width:640px){.ft{padding-bottom:90px}}
@@ -502,3 +505,10 @@ body.order-open .side-tab{opacity:0;pointer-events:none}
 .consent__txt a{color:var(--accent);border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 .field.is-err .consent__row{border-color:#ff6b6b}
 .packs__note .link{font-size:13px;margin-inline-start:6px}
+
+/* ===== ختم «متجر موثّق» (المركز السعودي للأعمال) =====
+   seal.js يضيف iframe.sbc-seal-frame ثابتًا أسفل يسار الصفحة بأنماط inline، نضبطه هنا بـ !important:
+   تحت الهيدر والقوائم، يختفي مع السبلاش والقائمة ونموذج الطلب، ويرتفع فوق شريط «اطلب موقعك» في الجوال. */
+.sbc-seal-frame{z-index:39!important;transition:width .18s ease,height .18s ease,opacity .6s var(--ease)!important}
+body.is-loading .sbc-seal-frame,body.menu-open .sbc-seal-frame,body.order-open .sbc-seal-frame{opacity:0;pointer-events:none}
+@media(max-width:640px){.sbc-seal-frame{bottom:calc(66px + env(safe-area-inset-bottom))!important}}
