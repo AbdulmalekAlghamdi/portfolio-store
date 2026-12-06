@@ -506,9 +506,34 @@ body.order-open .side-tab{opacity:0;pointer-events:none}
 .field.is-err .consent__row{border-color:#ff6b6b}
 .packs__note .link{font-size:13px;margin-inline-start:6px}
 
-/* ===== ختم «متجر موثّق» (المركز السعودي للأعمال) =====
-   seal.js يضيف iframe.sbc-seal-frame ثابتًا أسفل يسار الصفحة بأنماط inline، نضبطه هنا بـ !important:
-   تحت الهيدر والقوائم، يختفي مع السبلاش والقائمة ونموذج الطلب، ويرتفع فوق شريط «اطلب موقعك» في الجوال. */
-.sbc-seal-frame{z-index:39!important;transition:width .18s ease,height .18s ease,opacity .6s var(--ease)!important}
-body.is-loading .sbc-seal-frame,body.menu-open .sbc-seal-frame,body.order-open .sbc-seal-frame{opacity:0;pointer-events:none}
-@media(max-width:640px){.sbc-seal-frame{bottom:calc(66px + env(safe-area-inset-bottom))!important}}
+/* ===== ختم «متجر موثّق» =====
+   ختم بخط الموقع وهويته أسفل يسار الصفحة؛ يفتح بطاقة فيها شهادة التوثيق ورمز QR ورابط التحقق من المركز السعودي للأعمال.
+   الختم الرسمي (iframe يضيفه seal.js) يبقى في الصفحة لكن مخفيًا بصريًا، لأن خطوطه ما تتحمّل من سيرفر المركز. */
+.sbc-seal-frame{opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;left:-9999px!important}
+.seal{position:fixed;left:18px;bottom:18px;z-index:39;direction:rtl;transition:opacity .6s var(--ease)}
+body.is-loading .seal,body.menu-open .seal,body.order-open .seal{opacity:0;pointer-events:none}
+.seal__btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding-inline:8px 16px;border:1px solid var(--line-2);border-radius:999px;background:color-mix(in srgb,var(--surface-raised) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:600 13px/1 var(--body);cursor:pointer;transition:border-color .35s var(--ease),background .35s var(--ease)}
+.seal__btn:hover,.seal.is-open .seal__btn{border-color:var(--accent);background:color-mix(in srgb,var(--surface-raised) 94%,var(--accent))}
+.seal__chip{width:30px;height:30px;border-radius:9px;background:#fff;display:grid;place-items:center;flex:none}
+.seal__chip img{width:17px;height:19px;display:block}
+.seal__card{position:absolute;left:0;bottom:calc(100% + 10px);width:min(300px,calc(100vw - 36px));padding:28px 20px 18px;border:1px solid var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--surface-raised) 96%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:grid;justify-items:center;text-align:center;gap:4px;opacity:0;transform:translateY(10px);visibility:hidden;transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s}
+.seal.is-open .seal__card{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.seal__x{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:color .3s,border-color .3s}
+.seal__x:hover{color:var(--ink);border-color:var(--line-2)}
+.seal__x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.seal__eyebrow{font:500 11px/1 var(--body);color:var(--muted);margin-bottom:10px}
+.seal__logo{width:172px;height:auto;display:block;margin-bottom:14px}
+.seal__store{font:800 28px/1.1 var(--display);color:var(--ink)}
+.seal__site{font:400 12px/1 var(--mono);letter-spacing:.08em;color:var(--accent);direction:ltr}
+.seal__qr{position:relative;display:block;width:156px;height:156px;padding:10px;border-radius:18px;background:#fff;margin:16px 0 12px;transition:transform .4s var(--ease)}
+.seal__qr:hover{transform:scale(1.02)}
+.seal__qr>img{width:100%;height:100%;display:block}
+.seal__qr i{position:absolute;top:50%;left:50%;width:38px;height:38px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;display:grid;place-items:center}
+.seal__qr i img{width:18px;height:20px;display:block}
+.seal__cert{display:grid;gap:5px;font:300 11.5px/1.3 var(--body);color:var(--muted)}
+.seal__cert b{font:400 14px/1 var(--mono);letter-spacing:.08em;color:var(--ink);direction:ltr}
+.seal__link{display:inline-flex;align-items:center;gap:10px;height:42px;padding-inline:20px 8px;margin-top:14px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink);font:500 13px/1 var(--body);transition:border-color .3s}
+.seal__link i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-style:normal;font-size:12px;transition:background .3s,color .3s,border-color .3s}
+.seal__link:hover{border-color:var(--accent)}
+.seal__link:hover i{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+@media(max-width:640px){.seal{bottom:calc(66px + env(safe-area-inset-bottom))}}

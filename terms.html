@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/store.css?v=8">
+<link rel="stylesheet" href="css/store.css?v=9">
 <link rel="stylesheet" href="css/legal.css?v=2">
 </head>
 <body class="legal is-ready">
@@ -237,7 +237,7 @@
   </footer>
 </main>
 
-<script src="js/config.js?v=9"></script>
+<script src="js/config.js?v=10"></script>
 <script>
 (function () {
   var C = window.STORE || {};
@@ -276,7 +276,22 @@
   });
 })();
 </script>
-<!-- ختم «متجر موثّق» من المركز السعودي للأعمال. الـtoken عام ومخصّص للعرض فقط -->
+<!-- ختم «متجر موثّق» بخط الموقع وهويته؛ يفتح بطاقة فيها شهادة التوثيق ورمز QR ورابط التحقق من المركز السعودي للأعمال (رقم الشهادة والرابط في config.js → legal.sbc) -->
+<div class="seal" id="seal">
+  <button class="seal__btn" type="button" aria-expanded="false" aria-controls="sealCard"><span class="seal__chip"><img src="assets/brand/sbc-emblem.svg" alt="" width="41" height="45"></span><span>متجر موثّق</span></button>
+  <div class="seal__card" id="sealCard" role="dialog" aria-label="شهادة توثيق المتجر" aria-hidden="true">
+    <button class="seal__x" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <small class="seal__eyebrow">موثّق لدى</small>
+    <img class="seal__logo" src="assets/brand/sbc-logo-light.svg" alt="المركز السعودي للتنافسية والأعمال" width="220" height="55">
+    <b class="seal__store" data-sbc="store">واجهة</b>
+    <span class="seal__site">wajhah.site</span>
+    <a class="seal__qr" data-sbc="verify" href="https://eauthenticate.saudibusiness.gov.sa/inquiry" target="_blank" rel="noopener" aria-label="التحقق من شهادة التوثيق"><img src="assets/brand/sbc-qr.png" alt="" width="520" height="520"><i><img src="assets/brand/sbc-emblem.svg" alt="" width="41" height="45"></i></a>
+    <span class="seal__cert"><small>رقم شهادة التوثيق</small><b data-sbc="cert">0000351399</b></span>
+    <a class="seal__link" data-sbc="verify" href="https://eauthenticate.saudibusiness.gov.sa/inquiry" target="_blank" rel="noopener"><span>التحقق من المركز</span><i>↗</i></a>
+  </div>
+</div>
+<script src="js/seal.js?v=1" defer></script>
+<!-- الختم الرسمي من المركز (seal.js): يبقى في الصفحة مخفيًا لأن خطوطه ما تتحمّل من سيرفرهم. الـtoken عام ومخصّص للعرض فقط -->
 <div class="sbc-verify-seal" data-token="MXhaRDFFRkJhd3E1aU1XdkdoVUo2UT09" data-position="bottom-left"></div>
 <script src="https://eauthenticate.saudibusiness.gov.sa/EAuthSealApi/seal.js" async></script>
 </body>
