@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.19.0/moyasar.css">
 <link rel="stylesheet" href="../css/store.css?v=12">
 <link rel="stylesheet" href="../css/account.css?v=2">
-<link rel="stylesheet" href="../css/pay.css?v=1">
+<link rel="stylesheet" href="../css/pay.css?v=2">
 </head>
 <body class="acct pay is-ready" data-view="loading">
 
@@ -74,8 +74,8 @@
         <div class="pstat pstat--wait" id="payWait" hidden><i></i><span>نتأكد من الدفع…</span></div>
 
         <div class="methods" id="methods" role="tablist" aria-label="طريقة الدفع">
-          <label class="method" data-m="card" hidden><input type="radio" name="m" value="card"><span class="method__t"><b>بطاقة · مدى · Apple Pay</b><small>ادفع كامل المبلغ الآن</small></span><span class="method__logos"><i class="lg lg--mada">mada</i><i class="lg">VISA</i><i class="lg">MC</i><i class="lg lg--ap" hidden>Pay</i></span></label>
-          <label class="method" data-m="tamara" hidden><input type="radio" name="m" value="tamara"><span class="method__t"><b>قسّمها مع تمارا</b><small id="tamaraSplit">4 دفعات بدون فوائد ولا رسوم</small></span><span class="method__logos"><i class="lg lg--tamara">tamara</i></span></label>
+          <label class="method" data-m="card" hidden><input type="radio" name="m" value="card"><span class="method__t"><b>بطاقة · مدى · Apple Pay</b><small>ادفع كامل المبلغ الآن</small></span><span class="method__logos"><i class="lg lg--mada"><img src="../assets/pay/mada.svg" alt="مدى"></i><i class="lg lg--visa"><img src="../assets/pay/visa.svg" alt="Visa"></i><i class="lg lg--mc"><img src="../assets/pay/mastercard.svg" alt="Mastercard"></i><i class="lg lg--ap" hidden><img src="../assets/pay/applepay.svg" alt="Apple Pay"></i></span></label>
+          <label class="method" data-m="tamara" hidden><input type="radio" name="m" value="tamara"><span class="method__t"><b>قسّمها مع تمارا</b><small id="tamaraSplit">4 دفعات بدون فوائد ولا رسوم</small></span><span class="method__logos"><i class="lg lg--tamara"><img src="../assets/pay/tamara.svg" alt="تمارا"></i></span></label>
           <label class="method" data-m="tabby" hidden><input type="radio" name="m" value="tabby"><span class="method__t"><b>قسّمها مع تابي</b><small>4 دفعات بدون فوائد</small></span><span class="method__logos"><i class="lg lg--tabby">tabby</i></span></label>
           <label class="method" data-m="bank" hidden><input type="radio" name="m" value="bank"><span class="method__t"><b>تحويل بنكي</b><small>حوّل المبلغ وأرسل لنا الإيصال</small></span><span class="method__logos"><i class="lg">IBAN</i></span></label>
         </div>
