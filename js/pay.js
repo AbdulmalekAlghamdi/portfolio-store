@@ -48,6 +48,7 @@
   /* ---------- عرض الطلب وطرق الدفع ---------- */
   function render(o) {
     order = o;
+    if (DB.track) DB.track('pay_view', o.ref);
     $('#payHello').textContent = (o.first_name && o.first_name !== 'عميل' ? 'أهلًا ' + o.first_name + '، ' : 'أهلًا بك، ') + 'اختر طريقة الدفع اللي تناسبك.';
     $('#billRef').textContent = o.ref;
     var pkgPrice = Number(o.package_price || o.amount), lines = [];

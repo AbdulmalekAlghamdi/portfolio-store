@@ -48,7 +48,8 @@
       return loadOrders();
     }).then(function () {
       $('#signOut').hidden = false;
-      if (isAdmin) { renderAdmin(); show('admin'); } else { renderCustomer(); show('customer'); }
+      try { localStorage.setItem('wajha-admin', isAdmin ? '1' : '0'); } catch (e) {}   /* زيارات الأدمن ما تُحسب */
+      if (isAdmin) { renderAdmin(); show('admin'); loadVisits(); } else { renderCustomer(); show('customer'); }
     }).catch(function (e) { fail(DB.friendly(e)); });
   }
   function loadOrders() {
@@ -167,7 +168,7 @@
   }
   $('#filters').addEventListener('change', function (e) { filter = e.target.value; renderAdmin(); });
   $('#search').addEventListener('input', function (e) { query = e.target.value; renderAdmin(); });
-  $('#refresh').addEventListener('click', function () { var b = $('#refresh'); b.disabled = true; loadOrders().then(function () { renderAdmin(); toast('تم التحديث'); }).catch(function (e) { toast(DB.friendly(e), true); }).then(function () { b.disabled = false; }); });
+  $('#refresh').addEventListener('click', function () { var b = $('#refresh'); b.disabled = true; loadVisits(); loadOrders().then(function () { renderAdmin(); toast('تم التحديث'); }).catch(function (e) { toast(DB.friendly(e), true); }).then(function () { b.disabled = false; }); });
 
   function update(id, patch) {
     return db.from('orders').update(patch).eq('id', id).select().single().then(function (r) {
@@ -187,6 +188,55 @@
     var r = e.target.closest('[data-open]'); if (r) openDrawer(r.dataset.open);
   });
   $('#adminOrders').addEventListener('keydown', function (e) { var r = e.target.closest('[data-open]'); if (r && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('select')) { e.preventDefault(); openDrawer(r.dataset.open); } });
+
+  /* ---------- الزيارات والمصادر ---------- */
+  var SRC_NAMES = { direct: 'مباشر / غير معروف', linkedin: 'لينكدإن', tiktok: 'تيك توك', instagram: 'إنستقرام', snapchat: 'سناب شات', x: 'إكس', google: 'قوقل', whatsapp: 'واتساب', facebook: 'فيسبوك', youtube: 'يوتيوب', search: 'بحث', ads: 'إعلانات' };
+  var SHARE = ['linkedin', 'tiktok', 'instagram', 'snapchat', 'x', 'whatsapp', 'google'];
+  var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
+  var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  function loadVisits() {
+    var sec = $('#visits'); sec.hidden = false;
+    db.rpc('visit_stats').then(function (r) {
+      if (r.error) throw r.error;
+      renderVisits(r.data || {}); $('#vnote').hidden = true;
+    }).catch(function (e) {
+      var m = String(e && e.message || '');
+      $('#vnote').textContent = /visit_stats|schema cache|function/i.test(m) ? 'قسم الزيارات يحتاج تشغيل ملف supabase/visits.sql في SQL Editor مرة وحدة.' : DB.friendly(e);
+      $('#vnote').hidden = false; $('#vstats').innerHTML = ''; $('#vbars').innerHTML = ''; $('#vsources').innerHTML = '';
+    });
+  }
+  function renderVisits(d) {
+    var P = d.periods || {}, t = P.today || {}, w = P['7d'] || {}, m = P['30d'] || {};
+    var conv = pct(m.orders, m.visitors), paidPct = pct(m.paid, m.orders);
+    $('#vstats').innerHTML =
+      '<div class="stat"><small>زوار اليوم</small><b>' + num(t.visitors) + '</b></div>' +
+      '<div class="stat"><small>زوار 7 أيام</small><b>' + num(w.visitors) + '</b></div>' +
+      '<div class="stat"><small>زوار 30 يوم</small><b>' + num(m.visitors) + '</b></div>' +
+      '<div class="stat"><small>فتحوا نموذج الطلب</small><b>' + num(m.openers) + '<i class="pct">' + pct(m.openers, m.visitors) + '%</i></b></div>' +
+      '<div class="stat stat--accent"><small>نسبة التحويل لطلب</small><b>' + conv + '<i class="pct">%</i></b></div>' +
+      '<div class="stat"><small>الطلبات المدفوعة</small><b>' + num(m.paid) + '<i class="pct">' + paidPct + '%</i></b></div>';
+    var days = d.days || [], max = Math.max.apply(null, [1].concat(days.map(function (x) { return Number(x.visitors || 0); })));
+    $('#vbars').innerHTML = days.map(function (x) {
+      var dt = new Date(x.day + 'T00:00:00'), lbl = dt.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric' });
+      var h = Math.max(3, Math.round(Number(x.visitors || 0) / max * 100));
+      return '<div data-tip="' + esc(DB.date(x.day)) + ' · ' + num(x.visitors) + ' زائر · ' + num(x.orders) + ' طلب"><b style="height:' + h + '%"></b>' + (Number(x.orders) > 0 ? '<i></i>' : '') + '<small>' + esc(lbl) + '</small></div>';
+    }).join('');
+    var srcs = d.sources || [], top = Math.max.apply(null, [1].concat(srcs.map(function (x) { return Number(x.visitors || 0); })));
+    $('#vsources').innerHTML = !srcs.length ? '<div class="src"><div class="name"><span style="color:var(--muted);font-weight:300">لسا ما فيه زيارات مسجّلة.</span></div></div>' :
+      '<div class="src src--head"><span>المصدر</span><span>زوار</span><span>طلبات</span><span>تحويل</span></div>' +
+      srcs.map(function (x) {
+        return '<div class="src"><div class="name"><span>' + esc(SRC_NAMES[x.source] || x.source) + '</span><i style="--w:' + pct(x.visitors, top) + '%"></i></div><b>' + num(x.visitors) + '</b><b>' + num(x.orders) + (Number(x.paid) ? '<small style="color:#8fe3b4;font:400 11px/1 var(--mono)"> ·' + num(x.paid) + '</small>' : '') + '</b><b class="conv">' + pct(x.orders, x.visitors) + '%</b></div>';
+      }).join('');
+    $('#vlinksList').innerHTML = SHARE.map(function (k) {
+      var u = 'https://wajhah.site/?s=' + k;
+      return '<div class="vlink"><span>' + esc(SRC_NAMES[k]) + '</span><code>' + esc(u) + '</code><button type="button" data-copy="' + esc(u) + '">نسخ</button></div>';
+    }).join('');
+  }
+  $('#shareLinks').addEventListener('click', function () { var l = $('#vlinks'); l.hidden = !l.hidden; });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]'); if (!c) return;
+    try { navigator.clipboard.writeText(c.dataset.copy).then(function () { toast('تم النسخ'); }); } catch (er) {}
+  });
 
   /* ---------- درج التفاصيل ---------- */
   var drawer = $('#drawer');
@@ -251,7 +301,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer(); });
 
   /* معاينة الشكل ببيانات تجريبية من الكونسول (ما تلمس القاعدة): __acct.preview(list, true|false) */
-  window.__acct = { preview: function (list, admin) { orders = list || []; session = session || { user: { phone: '966512345678' } }; if (admin) { renderAdmin(); show('admin'); } else { renderCustomer(); show('customer'); } } };
+  window.__acct = { preview: function (list, admin, stats) { orders = list || []; session = session || { user: { phone: '966512345678' } }; if (admin) { renderAdmin(); show('admin'); if (stats) { $('#visits').hidden = false; renderVisits(stats); } } else { renderCustomer(); show('customer'); } } };
 
   boot();
 })();

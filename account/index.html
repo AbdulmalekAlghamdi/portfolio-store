@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/store.css?v=12">
-<link rel="stylesheet" href="../css/account.css?v=2">
+<link rel="stylesheet" href="../css/account.css?v=3">
 </head>
 <body class="acct is-ready" data-view="loading">
 
@@ -101,6 +101,20 @@
       </div>
       <button class="hd__btn" type="button" id="refresh">تحديث</button>
     </header>
+    <section class="visits" id="visits" hidden>
+      <div class="visits__hd"><div class="eyebrow eyebrow--ar">الزيارات والمصادر</div><button class="auth__link" type="button" id="shareLinks">روابط النشر</button></div>
+      <div class="stats stats--v" id="vstats"></div>
+      <div class="vgrid">
+        <div class="vcard"><small>زوار آخر 14 يوم <i>· النقطة = طلب</i></small><div class="bars" id="vbars"></div></div>
+        <div class="vcard"><small>المصادر · آخر 30 يوم</small><div class="srcs" id="vsources"></div></div>
+      </div>
+      <div class="vlinks" id="vlinks" hidden>
+        <p>انسخ رابط كل منصة وحطه في البايو أو الإعلان، واللوحة تفرز الزوار والطلبات حسب المصدر.</p>
+        <div id="vlinksList"></div>
+      </div>
+      <p class="visits__note" id="vnote" hidden></p>
+    </section>
+    <div class="eyebrow eyebrow--ar" style="margin-bottom:14px">الطلبات</div>
     <div class="stats" id="stats"></div>
     <div class="toolbar">
       <div class="chips" id="filters">
@@ -137,7 +151,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../js/config.js?v=13"></script>
-<script src="../js/db.js?v=3"></script>
-<script src="../js/account.js?v=4"></script>
+<script src="../js/db.js?v=4"></script>
+<script src="../js/account.js?v=5"></script>
 </body>
 </html>

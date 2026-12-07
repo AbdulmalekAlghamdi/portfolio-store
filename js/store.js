@@ -477,6 +477,7 @@ void main(){
       form.style.display = ''; done.classList.remove('is-on'); wait.classList.remove('is-on'); syncCv(); summary();
       el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('order-open'); lockScroll(true); freeze(true);
       body.scrollTop = 0;
+      if (DBH && DBH.track) DBH.track('order_open');
       if (!touch) setTimeout(() => { const f = $('#f-phone'); f && f.focus({ preventScroll: true }); }, 650);
     };
     const close = () => {
@@ -551,7 +552,7 @@ void main(){
       return Promise.resolve(snap && snap.promise).catch(() => {}).then(() => DBH.load()).then(db => db.rpc('create_order', {
         p_ref: ref, p_name: d.name, p_phone: d.phoneIntl, p_email: null,
         p_package: pack ? pack.id : d.pack, p_world: d.world,
-        p_cv_service: d.cv === CV_MAKE, p_cv_path: (snap && snap.done) ? snap.path : null,
+        p_cv_service: d.cv === CV_MAKE, p_cv_path: (snap && snap.done) ? snap.path : null, p_source: DBH.source ? DBH.source() : null,
         p_details: { cv: d.cv, cv_name: snap ? snap.name : null }
       })).then(r => { if (r.error) throw r.error; return { ok: true }; })
         .catch(e => { console.warn('[wajha] order not saved:', e && e.message || e); return { ok: false, error: e }; });
@@ -569,6 +570,7 @@ void main(){
       $('#doneWa span').textContent = payNow ? 'أرسل التفاصيل واتساب' : 'افتح واتساب';
       $('#doneTxt').textContent = payNow ? 'ادفع الآن وتبدأ مدة التنفيذ من اليوم. ولو تفضّل تكلّمنا أول، أرسل التفاصيل واتساب ونرد عليك خلال 24 ساعة.' : 'إذا ما فتح واتساب تلقائيًا، اضغط الزر تحت وأرسل الرسالة الجاهزة. أرد عليك خلال 24 ساعة بعرض واضح وخطوة البداية.';
       form.style.display = 'none'; body.scrollTop = 0;
+      if (DBH && DBH.track) DBH.track('order_submit', ref);
       try { localStorage.removeItem(KEY); } catch (e) {}
       /* نسخة إيميل في الخلفية، ما توقف شي */
       try {
@@ -615,5 +617,6 @@ void main(){
     splash(heroIntro);
   });
   addEventListener('load', () => ScrollTrigger.refresh());
+  if (DBH && DBH.track) DBH.track('view');
   window.__store = { lenis, scrollTo, Order, setWorld };
 })();

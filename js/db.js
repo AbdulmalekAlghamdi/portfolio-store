@@ -43,6 +43,44 @@ window.WAJHA_DB = (function () {
     }).then(function (r) { return r.text().then(function (txt) { var d; try { d = JSON.parse(txt); } catch (e) { d = { error: txt }; } return { status: r.status, data: d }; }); })
       .then(function (x) { clearTimeout(t); return x; }, function (e) { clearTimeout(t); throw e; });
   }
+  /* ---- الزيارات: مصدر الزيارة (مرة وحدة لكل متصفح) + معرّف جلسة عشوائي، بدون أي بيانات شخصية ---- */
+  var SRC_KEY = 'wajha-src', SID_KEY = 'wajha-sid', ADMIN_KEY = 'wajha-admin';
+  function source() {
+    try {
+      var saved = localStorage.getItem(SRC_KEY); if (saved) return saved;
+      var q = new URLSearchParams(location.search);
+      var s = String(q.get('s') || q.get('utm_source') || q.get('src') || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40);
+      if (!s) {
+        var h = ''; try { h = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) {}
+        if (!h || h === location.hostname) s = 'direct';
+        else if (/linkedin|lnkd\.in/.test(h)) s = 'linkedin'; else if (/tiktok/.test(h)) s = 'tiktok'; else if (/instagram/.test(h)) s = 'instagram';
+        else if (/snapchat/.test(h)) s = 'snapchat'; else if (/^t\.co$|twitter|x\.com/.test(h)) s = 'x'; else if (/google/.test(h)) s = 'google';
+        else if (/whatsapp/.test(h)) s = 'whatsapp'; else if (/facebook|fb\./.test(h)) s = 'facebook'; else if (/youtube|youtu\.be/.test(h)) s = 'youtube';
+        else if (/bing|yahoo|duckduckgo/.test(h)) s = 'search'; else s = h.slice(0, 40);
+      }
+      localStorage.setItem(SRC_KEY, s); return s;
+    } catch (e) { return 'direct'; }
+  }
+  function sid() {
+    try { var v = sessionStorage.getItem(SID_KEY); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem(SID_KEY, v); } return v; }
+    catch (e) { return 'na' + Date.now().toString(36); }
+  }
+  /* تسجيل حدث زيارة (fetch خفيف بدون مكتبة). زيارات الأدمن نفسه ما تُحسب */
+  function track(event, orderRef) {
+    if (!ready()) return;
+    try { if (localStorage.getItem(ADMIN_KEY) === '1') return; } catch (e) {}
+    var path = location.pathname.replace(/index\.html$/, '') || '/';
+    var ref = ''; try { ref = new URL(document.referrer).hostname; } catch (e) {}
+    try {
+      fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/track', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + cfg.key },
+        body: JSON.stringify({ p_event: event, p_path: path, p_source: source(), p_referrer: ref || null, p_sid: sid(), p_order: orderRef || null, p_mobile: matchMedia('(hover: none)').matches })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  source();   /* نثبّت المصدر من أول صفحة يفتحها الزائر */
+
   /* هل فيه طريقة دفع إلكتروني مفعّلة؟ (تحدد سلوك شاشة «وصلني طلبك») */
   function payEnabled() { var P = C.payments || {}; return !!((P.stream && P.stream.enabled) || (P.moyasar && P.moyasar.key) || (P.tamara && P.tamara.enabled) || (P.tabby && P.tabby.enabled)); }
 
@@ -92,5 +130,5 @@ window.WAJHA_DB = (function () {
     return 'صار خطأ، جرّب مرة ثانية.';
   }
 
-  return { load: load, ready: ready, fn: fn, payEnabled: payEnabled, phone: phone, prettyPhone: prettyPhone, makeRef: makeRef, date: date, money: money, friendly: friendly, STATUS: STATUS, PAY: PAY, METHOD: METHOD };
+  return { load: load, ready: ready, fn: fn, track: track, source: source, payEnabled: payEnabled, phone: phone, prettyPhone: prettyPhone, makeRef: makeRef, date: date, money: money, friendly: friendly, STATUS: STATUS, PAY: PAY, METHOD: METHOD };
 })();
