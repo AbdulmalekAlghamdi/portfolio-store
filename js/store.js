@@ -92,13 +92,8 @@
     $('#packs').innerHTML = C.packages.map(packHTML).join('');
     $('#faq').innerHTML = C.faq.map(f => `<details data-reveal><summary>${esc(f.q)}<i></i></summary><div class="faq__a">${esc(f.a)}</div></details>`).join('');
 
-    $('#pickWorld').innerHTML = C.worlds.map((w, i) => `
-<label><input type="radio" name="world" value="${esc(w.name)}" ${i === 0 ? 'checked' : ''}>
-  <div class="pick__img"><img src="${w.shots.desktop}" alt="" loading="lazy"></div>
-  <div class="pick__t">${esc(w.name)}<small>${esc(w.en)}</small></div>${CHK}</label>`).join('') + `
-<label><input type="radio" name="world" value="تصميم مخصّص">
-  <div class="pick__img" style="display:grid;place-items:center;font:800 28px/1 var(--display);color:var(--muted)">؟</div>
-  <div class="pick__t">تصميم مخصّص<small>CUSTOM</small></div>${CHK}</label>`;
+    $('#pickWorld').innerHTML = C.worlds.map((w, i) => `<label class="chip"><input type="radio" name="world" value="${esc(w.name)}" ${i === 0 ? 'checked' : ''}><span>${esc(w.name)}</span></label>`).join('') +
+      `<label class="chip"><input type="radio" name="world" value="تصميم مخصّص"><span>تصميم مخصّص</span></label>`;
 
     $('#pickPack').innerHTML = C.packages.map(p => `
 <label><input type="radio" name="pack" value="${esc(p.name)}" ${p.featured ? 'checked' : ''}>
@@ -463,18 +458,11 @@ void main(){
   /* ======================= ORDER ======================= */
   const Order = (() => {
     const el = $('#order'), form = $('#orderForm'), body = $('.order__body', el);
-    const steps = $$('.ostep', form), prog = $$('.order__prog span', el), done = $('#orderDone');
+    const done = $('#orderDone'), wait = $('#orderWait');
     const KEY = 'wajha-order-draft';
-    let cur = 0, lastFocus = null;
+    let lastFocus = null;
 
     const check = (name, val) => { if (!val) return; const r = $$(`input[name="${name}"]`, form).find(i => i.value === val); if (r) r.checked = true; };
-    const go = i => {
-      cur = i;
-      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
-      prog.forEach((p, k) => { p.classList.toggle('is-on', k === i); p.classList.toggle('is-done', k < i); });
-      body.scrollTop = 0;
-      if (i === 2) summary();
-    };
     const touch = matchMedia('(hover: none)').matches;
     let savedY = 0;
     const freeze = on => {
@@ -486,10 +474,10 @@ void main(){
     const open = (pre = {}) => {
       lastFocus = document.activeElement;
       restore(); check('world', pre.world); check('pack', pre.pack);
-      form.style.display = ''; done.classList.remove('is-on'); syncCv();
+      form.style.display = ''; done.classList.remove('is-on'); wait.classList.remove('is-on'); syncCv(); summary();
       el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('order-open'); lockScroll(true); freeze(true);
-      go(0);
-      if (!touch) setTimeout(() => { const f = $('input', steps[0]); f && f.focus({ preventScroll: true }); }, 650);
+      body.scrollTop = 0;
+      if (!touch) setTimeout(() => { const f = $('#f-phone'); f && f.focus({ preventScroll: true }); }, 650);
     };
     const close = () => {
       el.classList.remove('is-open'); el.setAttribute('aria-hidden', 'true'); document.body.classList.remove('order-open');
@@ -521,26 +509,26 @@ void main(){
       if (!DBH || !DBH.ready()) { setCvStatus('أرسله واتساب بعد الطلب', 'err'); return; }
       setCvStatus('جاري الرفع…', 'busy');
       me.promise = DBH.load().then(db => db.storage.from('cvs').upload(path, f, { contentType: f.type || MIME[ext], upsert: false }))
-        .then(r => { if (r.error) throw r.error; if (cv === me) { me.done = true; setCvStatus(f.name, 'done'); if (cur === 2) summary(); } })
-        .catch(e => { console.warn('[wajha] cv upload failed:', e && e.message || e); me.failed = true; if (cv === me) { setCvStatus('ما انرفع، أرسله واتساب بعد الطلب', 'err'); if (cur === 2) summary(); } });
+        .then(r => { if (r.error) throw r.error; if (cv === me) { me.done = true; setCvStatus(f.name, 'done'); summary(); } })
+        .catch(e => { console.warn('[wajha] cv upload failed:', e && e.message || e); me.failed = true; if (cv === me) { setCvStatus('ما انرفع، أرسله واتساب بعد الطلب', 'err'); summary(); } });
     });
     const cvLabel = d => d.cv === CV_MAKE ? `إنشاء سيرة ذاتية (+${fmt(CV_PRICE)} ${C.currency})`
       : d.cv === CV_UPLOAD ? (cv && cv.done ? `مرفوعة: ${cv.name}` : cv && cv.failed ? `${cv.name} (ما انرفع، يرسلها واتساب)` : cv && cv.promise ? `${cv.name} (جاري الرفع)` : 'ما رفع ملف، يرسلها لاحقًا')
       : 'يرسلها لاحقًا على واتساب';
     const total = d => { const p = C.packages.find(p => p.name === d.pack); return (p ? p.price : 0) + (d.cv === CV_MAKE ? CV_PRICE : 0); };
-    const validate = i => {
+    /* نموذج من خطوة وحدة: الجوال مطلوب، والباقي اختيارات */
+    const validate = () => {
       let ok = true;
-      $$('[data-req]', steps[i]).forEach(f => {
+      $$('[data-req]', form).forEach(f => {
         const inp = $('input,select,textarea', f); const v = inp.value.trim(); let good = !!v;
-        if (inp.type === 'checkbox') good = inp.checked;
         if (good && inp.type === 'tel') good = /^(?:\+?966|0)?5\d{8}$/.test(v.replace(/[\s-]/g, ''));
-        if (good && inp.type === 'email') good = /^\S+@\S+\.\S+$/.test(v);
         f.classList.toggle('is-err', !good); if (!good) ok = false;
       });
-      if (!ok) { const bad = $('.is-err input,.is-err select,.is-err textarea', steps[i]); bad && bad.focus({ preventScroll: true }); }
+      if (!ok) { const bad = $('.is-err input', form); bad && bad.focus({ preventScroll: true }); }
       return ok;
     };
-    const data = () => { const o = {}; new FormData(form).forEach((v, k) => o[k] = String(v).trim()); o.phoneIntl = normalizePhone(o.phone); return o; };
+    /* ما نطلب اسم: نسجّل «عميل + آخر 4 أرقام» ونعرف الباقي من السيرة أو واتساب */
+    const data = () => { const o = {}; new FormData(form).forEach((v, k) => o[k] = String(v).trim()); o.phoneIntl = normalizePhone(o.phone); o.name = 'عميل ' + (o.phoneIntl.slice(-4) || ''); return o; };
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data())); } catch (e) {} };
     const restore = () => {
       try {
@@ -551,51 +539,59 @@ void main(){
         });
       } catch (e) {}
     };
-    const rows = d => [['الاسم', d.name], ['الجوال', d.phone], ['البريد', d.email || '—'], ['المجال', d.field], ['التصميم', d.world], ['الباقة', d.pack], ['السيرة الذاتية', cvLabel(d)], ['اللغة', d.lang], ['الدومين', d.domain], ['التسليم', d.timing], ['روابط', d.links || '—'], ['ملاحظات', d.notes || '—'], ['الإجمالي', `${fmt(total(d))} ${C.currency}`]];
-    const summary = () => { $('#orderSum').innerHTML = rows(data()).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join(''); };
-    const message = (d, ref) => [`طلب جديد — ${C.brand.ar}`, `رقم الطلب: ${ref}`, ''].concat(rows(d).filter(r => r[1] !== '—').map(([k, v]) => `${k}: ${v}`)).concat(['', `تابع طلبك: ${location.origin}/account/`]).join('\n');
+    const rows = d => [['الجوال', d.phone], ['الباقة', d.pack], ['التصميم', d.world], ['السيرة الذاتية', cvLabel(d)], ['الإجمالي', `${fmt(total(d))} ${C.currency}`]];
+    const summary = () => { const t = $('#orderTotal'); if (t) t.textContent = `${fmt(total(data()))} ${C.currency}`; };
+    const message = (d, ref) => [`طلب جديد — ${C.brand.ar}`, `رقم الطلب: ${ref}`, ''].concat(rows(d).map(([k, v]) => `${k}: ${v}`)).concat(['', `تابع طلبك: ${location.origin}/account/`]).join('\n');
     const makeRef = () => (DBH && DBH.makeRef) ? DBH.makeRef() : 'WJ-' + Math.random().toString(36).slice(2, 7).toUpperCase().replace(/[01OI]/g, 'X');
-    /* حفظ الطلب في القاعدة (Supabase) في الخلفية: ما يوقف واتساب ولا الإيميل لو فشل */
+    /* حفظ الطلب في القاعدة (Supabase). يرجّع {ok} ولا يرمي أخطاء */
     const persist = (d, ref) => {
-      if (!DBH || !DBH.ready()) return;
+      if (!DBH || !DBH.ready()) return Promise.resolve({ ok: false });
       const pack = C.packages.find(p => p.name === d.pack), snap = cv;
-      /* لو الملف لسا يترفع ننتظره (في الخلفية) عشان يدخل مساره مع الطلب */
-      Promise.resolve(snap && snap.promise).catch(() => {}).then(() => DBH.load()).then(db => db.rpc('create_order', {
-        p_ref: ref, p_name: d.name, p_phone: d.phoneIntl, p_email: d.email || null,
+      /* لو الملف لسا يترفع ننتظره عشان يدخل مساره مع الطلب */
+      return Promise.resolve(snap && snap.promise).catch(() => {}).then(() => DBH.load()).then(db => db.rpc('create_order', {
+        p_ref: ref, p_name: d.name, p_phone: d.phoneIntl, p_email: null,
         p_package: pack ? pack.id : d.pack, p_world: d.world,
         p_cv_service: d.cv === CV_MAKE, p_cv_path: (snap && snap.done) ? snap.path : null,
-        p_details: { field: d.field, lang: d.lang, domain: d.domain, timing: d.timing, links: d.links, notes: d.notes, cv: d.cv, cv_name: snap ? snap.name : null }
-      })).then(r => { if (r.error) throw r.error; }).catch(e => console.warn('[wajha] order not saved:', e && e.message || e));
+        p_details: { cv: d.cv, cv_name: snap ? snap.name : null }
+      })).then(r => { if (r.error) throw r.error; return { ok: true }; })
+        .catch(e => { console.warn('[wajha] order not saved:', e && e.message || e); return { ok: false, error: e }; });
     };
+    const waLink = wa => { try { const a = document.createElement('a'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {} };
 
     const submit = () => {
-      if (!validate(2)) return;
+      if (!validate()) return;
       const d = data(), ref = makeRef(), msg = message(d, ref);
       const wa = `https://wa.me/${C.contact.whatsapp}?text=${encodeURIComponent(msg)}`;
       const payNow = !!(DBH && DBH.payEnabled && DBH.payEnabled());
       $('#doneWa').href = wa; $('#doneRef').textContent = ref;
-      /* لو الدفع الإلكتروني مفعّل: الزر الأساسي «ادفع الآن» وما نفتح واتساب تلقائيًا؛ وإلا نفس السلوك القديم */
       const payBtn = $('#donePay'); payBtn.hidden = !payNow; payBtn.href = `pay/?ref=${ref}`;
       $('#doneWa').classList.toggle('btn--ghost', payNow); $('#doneWa').classList.toggle('btn--accent', !payNow);
       $('#doneWa span').textContent = payNow ? 'أرسل التفاصيل واتساب' : 'افتح واتساب';
       $('#doneTxt').textContent = payNow ? 'ادفع الآن وتبدأ مدة التنفيذ من اليوم. ولو تفضّل تكلّمنا أول، أرسل التفاصيل واتساب ونرد عليك خلال 24 ساعة.' : 'إذا ما فتح واتساب تلقائيًا، اضغط الزر تحت وأرسل الرسالة الجاهزة. أرد عليك خلال 24 ساعة بعرض واضح وخطوة البداية.';
-      persist(d, ref); resetCv();
-      /* success screen first, so nothing ever looks stuck */
-      form.style.display = 'none'; done.classList.add('is-on'); body.scrollTop = 0;
+      form.style.display = 'none'; body.scrollTop = 0;
       try { localStorage.removeItem(KEY); } catch (e) {}
-      /* WhatsApp through a real link click (more reliable than window.open on phones) */
-      if (!payNow) try {
-        const a = document.createElement('a'); a.href = wa; a.target = '_blank'; a.rel = 'noopener';
-        document.body.appendChild(a); a.click(); a.remove();
-      } catch (e) {}
-      /* email copy in the background, never blocks the UI */
+      /* نسخة إيميل في الخلفية، ما توقف شي */
       try {
         const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
         fetch(`https://formsubmit.co/ajax/${C.contact.email}`, {
           method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ _subject: `طلب ${ref} — ${d.name} — ${d.pack}`, _template: 'table', _captcha: 'false', 'رقم الطلب': ref, ...Object.fromEntries(rows(d).map(([k, v]) => [k, v])), 'واتساب': `https://wa.me/${d.phoneIntl}` })
+          body: JSON.stringify({ _subject: `طلب ${ref} — ${d.pack} — ${d.phone}`, _template: 'table', _captcha: 'false', 'رقم الطلب': ref, ...Object.fromEntries(rows(d).map(([k, v]) => [k, v])), 'واتساب': `https://wa.me/${d.phoneIntl}` })
         }).catch(() => {});
       } catch (e) {}
+      if (payNow) {
+        /* الدفع مفعّل: نحفظ الطلب ثم ننقله لصفحة الدفع مباشرة. لو تأخر الحفظ نعرض شاشة النجاح بزر «ادفع الآن» */
+        wait.classList.add('is-on');
+        const timeout = new Promise(res => setTimeout(() => res({ ok: false, timeout: true }), 15000));
+        Promise.race([persist(d, ref), timeout]).then(r => {
+          resetCv();
+          if (r && r.ok) { location.href = `pay/?ref=${ref}`; return; }
+          wait.classList.remove('is-on'); payBtn.hidden = !(r && r.timeout); done.classList.add('is-on');
+        });
+        return;
+      }
+      persist(d, ref); resetCv();
+      done.classList.add('is-on');
+      waLink(wa);
     };
 
     document.addEventListener('click', e => {
@@ -604,11 +600,9 @@ void main(){
     $('#orderClose').addEventListener('click', close);
     $('.order__bg', el).addEventListener('click', close);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('is-open')) close(); });
-    $$('[data-next]', form).forEach(b => b.addEventListener('click', () => { if (validate(cur)) go(cur + 1); }));
-    $$('[data-back]', form).forEach(b => b.addEventListener('click', () => go(cur - 1)));
     form.addEventListener('submit', e => { e.preventDefault(); submit(); });
     form.addEventListener('input', e => { const f = e.target.closest('.field'); f && f.classList.remove('is-err'); save(); });
-    form.addEventListener('change', e => { save(); if (e.target.name === 'cv') { syncCv(); if (cur === 2) summary(); } });
+    form.addEventListener('change', e => { save(); if (e.target.name === 'cv') syncCv(); summary(); });
     return { open, close };
   })();
 

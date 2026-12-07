@@ -104,7 +104,7 @@
   function renderCustomer() {
     var phone = (session.user && session.user.phone) || '';
     var name = orders.length ? orders[0].name : '';
-    $('#custName').textContent = name ? (name.split(/\s+/)[0] + '.') : 'بك.';
+    $('#custName').textContent = (name && !/^عميل\b/.test(name)) ? (name.split(/\s+/)[0] + '.') : 'بك.';
     $('#custPhone').textContent = DB.prettyPhone(phone);
     var list = $('#myOrders'), empty = $('#myEmpty');
     empty.hidden = orders.length > 0;

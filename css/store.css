@@ -391,7 +391,7 @@ body.in-worlds .pnav{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .order.is-open{visibility:visible}
 .order__bg{position:absolute;inset:0;background:rgba(5,5,10,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .6s var(--ease)}
 .order.is-open .order__bg{opacity:1}
-.order__panel{position:absolute;top:0;bottom:0;height:100%;max-height:100dvh;inset-inline-start:0;width:min(720px,100%);background:#0b0b14;border-inline-end:1px solid var(--line);transform:translateX(100%);transition:transform .8s var(--ease);display:grid;grid-template-rows:auto auto 1fr;overflow:hidden}
+.order__panel{position:absolute;top:0;bottom:0;height:100%;max-height:100dvh;inset-inline-start:0;width:min(720px,100%);background:#0b0b14;border-inline-end:1px solid var(--line);transform:translateX(100%);transition:transform .8s var(--ease);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 .order.is-open .order__panel{transform:none}
 .order__hd{display:flex;justify-content:space-between;align-items:center;padding:22px var(--gut) 18px;border-bottom:1px solid var(--line)}
 .order__hd b{font:800 26px/1 var(--display)}
@@ -484,6 +484,12 @@ body.order-open .side-tab{opacity:0;pointer-events:none}
 .sum div:first-child{border-top:0}
 .sum div span{color:var(--muted)}
 .sum div b{font-weight:500;text-align:start;max-width:60%}
+.ototal{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border:1px solid var(--line);border-radius:12px;font:500 13px/1 var(--body);color:var(--muted);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.ototal b{font:500 22px/1 var(--mono);color:var(--ink);direction:ltr;unicode-bidi:isolate}
+.order__legal{font:300 12.5px/1.8 var(--body);color:var(--faint)}
+.order__legal a{color:var(--muted);border-bottom:1px solid var(--line)}
+.order__legal a:hover{color:var(--ink)}
+.odone--wait i{width:52px;height:52px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--accent);animation:spin 1s linear infinite}
 .odone{display:none;text-align:center;padding:40px 0;gap:18px;justify-items:center}
 .odone.is-on{display:grid}
 .odone__ico{width:84px;height:84px;border-radius:50%;background:var(--accent);display:grid;place-items:center;animation:pop .8s var(--ease)}

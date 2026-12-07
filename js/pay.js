@@ -48,7 +48,7 @@
   /* ---------- عرض الطلب وطرق الدفع ---------- */
   function render(o) {
     order = o;
-    $('#payHello').textContent = (o.first_name ? 'أهلًا ' + o.first_name + '، ' : '') + 'اختر طريقة الدفع اللي تناسبك.';
+    $('#payHello').textContent = (o.first_name && o.first_name !== 'عميل' ? 'أهلًا ' + o.first_name + '، ' : 'أهلًا بك، ') + 'اختر طريقة الدفع اللي تناسبك.';
     $('#billRef').textContent = o.ref;
     var pkgPrice = Number(o.package_price || o.amount), lines = [];
     lines.push('<div><span>باقة ' + esc(o.package_name || o.package) + (o.world ? '<small>التصميم: ' + esc(o.world) + '</small>' : '') + '</span><b>' + fmt(pkgPrice) + '</b></div>');
