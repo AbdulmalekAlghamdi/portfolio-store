@@ -24,7 +24,7 @@ export async function lastPayment(orderId: string, provider: string) {
   const { data, error } = await admin().from('payments').select('*').eq('order_id', orderId).eq('provider', provider)
     .order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
-  return data as { provider_ref: string; status: string; raw: Record<string, unknown> } | null;
+  return data as { provider_ref: string; status: string; raw: Record<string, unknown>; created_at: string } | null;
 }
 
 export type PayStatus = 'pending' | 'paid' | 'failed' | 'refunded';

@@ -80,6 +80,8 @@
     /* اختر أول طريقة ظاهرة تلقائيًا */
     var first = $$('.method').filter(function (m) { return !m.hidden; })[0];
     if (first) { $('input', first).checked = true; pick(first.dataset.m); }
+    /* نجهّز رابط Stream من الحين (في الخلفية) عشان ما ينتظر العميل عند الضغط */
+    if (stream) { streamReq = null; setTimeout(function () { streamLink().catch(function () {}); }, 0); }
   }
 
   function pick(m) {
@@ -120,14 +122,25 @@
     } catch (e) { console.error(e); setErr('تعذّر تحميل نموذج البطاقة. جرّب تحديث الصفحة أو اختر طريقة ثانية.'); }
   }
 
-  /* ---------- Stream: رابط دفع يُنشأ من Supabase ثم تحويل ---------- */
+  /* ---------- Stream: رابط الدفع يُجهَّز من لحظة فتح الصفحة (في الخلفية)، فالضغط على الزر يحوّل فورًا ---------- */
+  var streamReq = null;
+  function streamLink() {
+    if (streamReq) return streamReq;
+    var p = DB.fn('stream-checkout', { ref: order.ref }).then(function (r) {
+      if (r.data && r.data.paid) return r.data;
+      if (r.status >= 300 || !r.data.url) throw new Error((r.data && r.data.error) || 'بوابة الدفع غير متاحة حاليًا');
+      return r.data;
+    });
+    streamReq = p;
+    p.catch(function () { if (streamReq === p) streamReq = null; });   /* فشل التجهيز المسبق ما يمنع محاولة جديدة عند الضغط */
+    return p;
+  }
   $('#streamBtn').addEventListener('click', function () {
     var b = this; busy(b, true); setErr('');
-    DB.fn('stream-checkout', { ref: order.ref }).then(function (r) {
-      if (r.data && r.data.paid) { return loadOrder(order.ref).then(paid); }
-      if (r.status >= 300 || !r.data.url) throw new Error((r.data && r.data.error) || 'بوابة الدفع غير متاحة حاليًا');
-      try { localStorage.setItem('wajha-pay', JSON.stringify({ ref: order.ref, stream: r.data.link_id, t: Date.now() })); } catch (e) {}
-      location.href = r.data.url;
+    streamLink().then(function (d) {
+      if (d.paid) { return loadOrder(order.ref).then(paid); }
+      try { localStorage.setItem('wajha-pay', JSON.stringify({ ref: order.ref, stream: d.link_id, t: Date.now() })); } catch (e) {}
+      location.href = d.url;
     }).catch(function (e) { setErr(e.message || DB.friendly(e)); busy(b, false); });
   });
 

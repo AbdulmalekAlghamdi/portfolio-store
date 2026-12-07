@@ -37,9 +37,12 @@ export async function findOrCreateConsumer(name: string, phone: string, email: s
     const c = await api('/consumers', 'POST', { name, phone_number: '+' + phone, ...(email ? { email } : {}), external_id: phone, preferred_language: 'AR', communication_methods: ['SMS'] });
     if (c.ok && c.data.id) return String(c.data.id);
     const list = await api(`/consumers?search_term=${encodeURIComponent('+' + phone)}&limit=5`);
-    const rows = (list.data.data as Array<{ id: string; phone_number?: string }> | undefined) ?? [];
+    const rows = (list.data.data as Array<{ id: string; name?: string; phone_number?: string }> | undefined) ?? [];
     const hit = rows.find((x) => (x.phone_number ?? '').replace(/\D/g, '') === phone) ?? rows[0];
-    return hit ? String(hit.id) : null;
+    if (!hit) return null;
+    /* اسم العميل عند Stream هو اللي يظهر في خانة «إلى» على صفحة الدفع؛ نوحّده مع اسم الطلب لو اختلف */
+    if (name && hit.name !== name) await api(`/consumers/${encodeURIComponent(hit.id)}`, 'PUT', { name }).catch((e) => console.warn('stream consumer rename', String(e)));
+    return String(hit.id);
   } catch (e) { console.warn('stream consumer', String(e)); return null; }
 }
 
