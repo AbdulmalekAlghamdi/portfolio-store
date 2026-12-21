@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المشاريع | م. محمد — تصميم وتنفيذ</title>
+<meta name="theme-color" content="#f4f0e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body class="pg">
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="م. محمد">
+    <svg viewBox="0 0 120 120" class="mono sm"><circle cx="60" cy="60" r="56"/><path d="M34 84V38l26 30 26-30v46"/></svg>
+    <span>م. محمد <i>تصميم وتنفيذ</i></span>
+  </a>
+  <nav><a href="index.html">الرئيسية</a><a href="projects.html">المشاريع</a><a href="index.html#studio">المكتب</a></nav>
+  <a class="nav-cta" href="https://wa.me/966594730889" target="_blank" rel="noopener">واتساب</a>
+</header>
+<main id="p"></main>
+<section class="pg-end" id="end">
+  <h2>مساحتك <em>الجاية؟</em></h2>
+  <a class="wa" href="https://wa.me/966594730889" target="_blank" rel="noopener"><span>كلّمنا واتساب</span><b dir="ltr">059 473 0889</b></a>
+  <footer><span>م. محمد | تصميم وتنفيذ</span><span dir="ltr">© 2026</span></footer>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="data.js?v=11"></script>
+<div class="lightbox" id="lb"><button id="lbX" aria-label="إغلاق">×</button><button id="lbP" aria-label="السابق">→</button><img id="lbImg" alt="" referrerpolicy="no-referrer"><button id="lbN" aria-label="التالي">←</button></div>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const $ = (s) => document.querySelector(s);
+const id = new URLSearchParams(location.search).get('id'), i = Math.max(0, WORKS.findIndex((w) => w.id === id)), w = WORKS[i], nx = WORKS[(i + 1) % WORKS.length];
+document.title = `${w.t} | م. محمد — تصميم وتنفيذ`;
+const fact = (k, v) => `<div><dt>${k}</dt><dd class="${v ? '' : 'empty'}">${v || '—'}</dd></div>`;
+$('#p').innerHTML = `
+<section class="p-hero"><img referrerpolicy="no-referrer" alt="${w.t}" src="${IMG(w.imgs[0], '4096x4096')}"><div class="p-hero-txt"><b>${ar(i + 1)} / ${ar(WORKS.length)}</b><h1>${w.t}</h1></div></section>
+<dl class="p-facts">${fact('الموقع', w.place)}${fact('المساحة', w.area)}${fact('نوع المشروع', w.k)}${fact('نطاق العمل', w.scope)}${fact('السنة', w.year)}</dl>
+<section class="p-body"><h2>عن <em>المشروع</em></h2><div><p>${w.desc}</p><dl>${fact('الخامات', w.materials)}${fact('الحالة', w.status)}</dl>
+<a class="wa-s" href="https://wa.me/966594730889?text=${encodeURIComponent('السلام عليكم، أبي تصميم مثل مشروع: ' + w.t)}" target="_blank" rel="noopener">أبي مثل هذا المشروع</a></div></section>
+<section class="p-gallery">${w.imgs.slice(1).map((m, j) => `<figure data-j="${j + 1}"><img loading="lazy" referrerpolicy="no-referrer" alt="${w.t}" src="${IMG(m)}"></figure>`).join('')}</section>
+<a class="p-next" href="project.html?id=${nx.id}"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="${IMG(nx.imgs[0])}"><div><span>المشروع التالي</span><h2>${nx.t}</h2></div></a>`;
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  gsap.from('.p-hero img', { scale: 1.18, duration: 2.2, ease: 'power3.out' });
+  gsap.from('.p-hero-txt > *', { y: 50, opacity: 0, duration: 1.2, stagger: .1, delay: .3, ease: 'power3.out' });
+  gsap.to('.p-hero img', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.p-hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.utils.toArray('.p-gallery figure').forEach((f) => gsap.from(f, { clipPath: 'inset(0 0 100% 0)', duration: 1.3, ease: 'power3.inOut', scrollTrigger: { trigger: f, start: 'top 90%' } }));
+}
+let k = 0; const lb = $('#lb'), show = () => ($('#lbImg').src = IMG(w.imgs[k], '4096x4096'));
+$('.p-gallery').addEventListener('click', (e) => { const f = e.target.closest('figure'); if (!f) return; k = +f.dataset.j; show(); lb.classList.add('on'); });
+const close = () => lb.classList.remove('on');
+$('#lbX').onclick = close; lb.addEventListener('click', (e) => e.target === lb && close());
+$('#lbN').onclick = () => { k = (k + 1) % w.imgs.length; show(); }; $('#lbP').onclick = () => { k = (k - 1 + w.imgs.length) % w.imgs.length; show(); };
+addEventListener('keydown', (e) => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') $('#lbN').click(); if (e.key === 'ArrowRight') $('#lbP').click(); });
+</script>
+</body>
+</html>
