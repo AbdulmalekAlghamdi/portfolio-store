@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>م. محمد | تصميم وتنفيذ</title>
+<meta name="description" content="م. محمد — تصميم داخلي وتنفيذ. نصمم المساحات وننفذها من الفكرة إلى الواقع.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0a09;--ink:#f4efe8;--dim:rgba(244,239,232,.56);--line:rgba(244,239,232,.16);--f:'SF Arabic','SF Pro Display',-apple-system,BlinkMacSystemFont,'Noto Sans Arabic',system-ui,sans-serif}
+html{background:var(--bg)}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+/* شريط علوي */
+.top{position:fixed;z-index:50;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:26px 4vw;mix-blend-mode:difference;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand small{font-weight:300;font-size:13px;opacity:.7;margin-inline-start:10px}
+.top a.wa{font-size:14px;font-weight:600;padding:11px 22px;border-radius:99px;border:1px solid #fff}
+.bar{position:fixed;z-index:50;inset:auto 4vw 26px 4vw;height:1px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:right}
+.bar b{position:absolute;inset-inline-end:0;bottom:12px;font-size:12px;font-weight:400;color:var(--dim);letter-spacing:.04em}
+
+/* المسار الأفقي */
+.pin{height:100vh;height:100svh;overflow:hidden}
+.track{display:flex;height:100%;width:max-content;will-change:transform}
+.panel{position:relative;height:100%;flex:none}
+
+/* المقدمة */
+.intro{width:100vw;overflow:hidden}
+.intro .bgw{position:absolute;inset:0;overflow:hidden}
+.intro .bgw img{width:100%;height:100%;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.22) translate(-2%,2%)}}
+.intro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,10,9,.2),rgba(11,10,9,.72)),linear-gradient(0deg,rgba(11,10,9,.85),transparent 55%)}
+.intro .t{position:absolute;z-index:2;inset-inline:4vw;bottom:13vh}
+.intro h1{font-weight:800;font-size:clamp(64px,13.5vw,250px);line-height:.98;letter-spacing:-.055em}
+.intro h1 span{display:block;overflow:hidden;padding-bottom:.12em}
+.intro h1 span i{display:block;font-style:normal}
+.intro h1 .thin{font-weight:300;opacity:.9}
+.intro p{margin-top:22px;font-size:clamp(15px,1.3vw,20px);color:var(--dim);max-width:520px;line-height:1.9}
+.swipe{position:absolute;z-index:2;inset-inline-end:4vw;bottom:13vh;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--dim)}
+.swipe i{width:70px;height:1px;background:var(--ink);transform-origin:right;animation:sw 2.2s ease-in-out infinite}
+@keyframes sw{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+
+/* لوحة مشروع */
+.proj{width:132vw;display:grid;grid-template-columns:30vw 50vw 1fr;align-items:center;gap:5vw;padding:0 7vw}
+.proj .num{position:absolute;inset-inline-start:3vw;top:8vh;font-weight:800;font-size:44vh;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(244,239,232,.2);pointer-events:none;z-index:0}
+.proj .txt{position:relative;z-index:2}
+.proj .k{font-size:13px;color:var(--dim);letter-spacing:.06em;margin-bottom:18px}
+.proj h2{font-weight:800;font-size:clamp(44px,6.2vw,120px);line-height:1.04;letter-spacing:-.045em}
+.proj p{margin-top:22px;color:var(--dim);line-height:2;font-size:clamp(15px,1.15vw,18px);max-width:420px}
+.proj dl{margin-top:28px;border-top:1px solid var(--line)}
+.proj dl div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.proj dt{color:var(--dim)}
+.proj .main{position:relative;z-index:1;height:74vh;border-radius:26px;overflow:hidden;cursor:zoom-in}
+.proj .main img,.proj .side img{width:118%;max-width:none;height:100%;object-fit:cover;margin-inline-start:-9%}
+.proj .side{position:relative;z-index:1;display:grid;gap:3vh;align-content:center;height:100%}
+.proj .side figure{height:33vh;border-radius:22px;overflow:hidden;cursor:zoom-in}
+.proj .side figure:nth-child(2){margin-inline-start:5vw;height:27vh}
+
+/* عن المكتب */
+.about{width:96vw;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:6vw;padding:0 8vw}
+.about h3{font-weight:300;font-size:clamp(30px,3.7vw,68px);line-height:1.34;letter-spacing:-.03em}
+.about h3 b{font-weight:800}
+.about ol{list-style:none;counter-reset:s}
+.about li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;padding:20px 0;border-bottom:1px solid var(--line)}
+.about li::before{content:"٠" counter(s,arabic-indic);color:var(--dim);font-size:13px;padding-top:6px}
+.about li b{font-weight:600;font-size:19px}
+.about li span{display:block;color:var(--dim);font-size:14px;line-height:1.9;margin-top:4px}
+
+/* تواصل */
+.end{width:100vw;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 6vw}
+.end .q{font-weight:800;font-size:clamp(70px,16vw,300px);line-height:1;letter-spacing:-.06em}
+.end .go{margin-top:5vh;display:inline-flex;align-items:center;gap:14px;font-weight:600;font-size:clamp(16px,1.5vw,22px);padding:22px 44px;border-radius:99px;background:var(--ink);color:var(--bg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.end .go:hover{transform:scale(1.06)}
+.end .soc{margin-top:4vh;display:flex;gap:30px;font-size:14px;color:var(--dim);direction:ltr}
+.end .soc a:hover{color:var(--ink)}
+
+/* عارض الصور */
+.lb{position:fixed;z-index:100;inset:0;background:rgba(6,5,4,.94);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.4s;cursor:zoom-out}
+.lb.on{opacity:1;visibility:visible}
+.lb img{max-width:92vw;max-height:90vh;border-radius:18px;transform:scale(.94);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.lb.on img{transform:none}
+
+@media (max-width:860px){
+  .pin{height:auto;overflow:visible}.track{display:block;width:auto}
+  .panel{height:auto}.intro{height:100svh;width:auto}
+  .intro .t{bottom:11vh}.swipe{display:none}.bar{display:none}
+  .proj{width:auto;display:block;padding:120px 6vw 20px}
+  .proj .num{position:static;font-size:120px;display:block;margin-bottom:-34px}
+  .proj .main{height:auto;aspect-ratio:1;margin-top:34px;border-radius:20px}
+  .proj .main img,.proj .side img{width:100%;margin:0}
+  .proj .side{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:auto;margin-top:12px}
+  .proj .side figure,.proj .side figure:nth-child(2){height:auto;aspect-ratio:1;margin:0;border-radius:16px}
+  .about{width:auto;display:block;padding:110px 6vw 40px}.about ol{margin-top:40px}
+  .end{width:auto;padding:120px 6vw 110px}
+  .top{padding:18px 6vw}.brand small{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#">م. محمد<small>تصميم وتنفيذ</small></a>
+  <a class="wa" href="https://wa.me/966594730889" target="_blank" rel="noopener">واتساب</a>
+</header>
+<div class="bar"><i id="bar"></i><b id="barT">٠١ / ٠٧</b></div>
+
+<main class="pin" id="pin">
+  <div class="track" id="track">
+    <section class="panel intro">
+      <div class="bgw"><img src="../img/HU2eMJbXIAAOVSN.jpg" alt="تصميم مدخل ومنطقة تهيئة"></div>
+      <div class="t">
+        <h1><span><i>من الفكرة</i></span><span><i class="thin">إلى الواقع</i></span></h1>
+        <p>م. محمد · تصميم داخلي وتنفيذ. نصمّم المساحات وننفّذها، من أول خط على الورق إلى آخر قطعة في مكانها.</p>
+      </div>
+      <div class="swipe"><span>كمّل نزول</span><i></i></div>
+    </section>
+    <!-- لوحات المشاريع تنبني من data.js -->
+    <section class="panel about" id="about">
+      <h3>مكتب متخصص في <b>التصميم الداخلي والتنفيذ</b>. نشتغل على المساحة من أول زيارة لين التسليم، ومسؤولية التصميم والتنفيذ عند <b>جهة وحدة</b>.</h3>
+      <ol>
+        <li><div><b>الاستشارة</b><span>نزور المكان ونفهم طريقة عيشك فيه.</span></div></li>
+        <li><div><b>التصميم</b><span>مخططات وصور ثلاثية الأبعاد تشوف فيها المكان قبل ما يتنفذ.</span></div></li>
+        <li><div><b>الخامات</b><span>نختار الخشب والرخام والأقمشة والإضاءة قطعة قطعة.</span></div></li>
+        <li><div><b>التنفيذ</b><span>ننفذ ونشرف لين التسليم.</span></div></li>
+      </ol>
+    </section>
+    <section class="panel end" id="contact">
+      <div class="q">نبدأ؟</div>
+      <a class="go" href="https://wa.me/966594730889" target="_blank" rel="noopener">كلّمنا على الواتساب ←</a>
+      <div class="soc"><a href="tel:+966594730889">059 473 0889</a><a href="https://www.tiktok.com/@eng_m1507" target="_blank" rel="noopener">TikTok @eng_m1507</a><a href="https://x.com/designer_ma1" target="_blank" rel="noopener">X @designer_ma1</a></div>
+    </section>
+  </div>
+</main>
+
+<div class="lb" id="lb"><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="../data.js?v=20"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const I = (id) => `../img/${id}.jpg`, $ = (s) => document.querySelector(s);
+const about = $('#about');
+WORKS.forEach((w, i) => {
+  const rows = [['نوع المشروع', w.k], ['نطاق العمل', w.scope], ['الخامات', w.materials], ['الموقع', w.place], ['المساحة', w.area]].filter((r) => r[1]);
+  about.insertAdjacentHTML('beforebegin', `<section class="panel proj">
+    <span class="num">${ar(i + 1)}</span>
+    <div class="txt"><p class="k">مشروع ${ar(i + 1)}</p><h2>${w.t}</h2><p>${w.desc}</p>
+      <dl>${rows.map((r) => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl></div>
+    <figure class="main"><img src="${I(w.imgs[0])}" alt="${w.t}" data-g></figure>
+    <div class="side">${w.imgs.slice(1, 3).map((id) => `<figure><img src="${I(id)}" alt="${w.t}" data-g loading="lazy"></figure>`).join('')}</div>
+  </section>`);
+});
+
+const lenis = new Lenis({ lerp: .085 });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+
+gsap.from('.intro h1 i', { yPercent: 110, duration: 1.5, stagger: .14, ease: 'power4.out', delay: .2 });
+gsap.from('.intro p,.swipe', { opacity: 0, y: 20, duration: 1.2, delay: 1, stagger: .15 });
+
+const track = $('#track'), panels = [...track.children];
+ScrollTrigger.matchMedia({
+  '(min-width:861px)': () => {
+    const dist = () => track.scrollWidth - innerWidth;
+    const tw = gsap.to(track, { x: dist, ease: 'none',
+      scrollTrigger: { trigger: '#pin', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .8, invalidateOnRefresh: true,
+        onUpdate: (s) => { $('#bar').style.transform = `scaleX(${s.progress})`;
+          const c = innerWidth / 2; let n = 0; panels.forEach((p, i) => { const r = p.getBoundingClientRect(); if (r.left < c && r.right > c) n = i; });
+          $('#barT').textContent = `${ar(n + 1)} / ${ar(panels.length)}`; } } });
+    document.querySelectorAll('.proj').forEach((p) => {
+      gsap.fromTo(p.querySelectorAll('figure img'), { xPercent: 7 }, { xPercent: -7, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } });
+      gsap.fromTo(p.querySelector('.num'), { x: -160 }, { x: 160, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } });
+      gsap.from(p.querySelectorAll('.txt>*'), { y: 50, opacity: 0, stagger: .08, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: p, containerAnimation: tw, start: 'right 62%', toggleActions: 'play none none reverse' } });
+    });
+    gsap.from('.end .q', { scale: .6, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.end', containerAnimation: tw, start: 'right 100%', end: 'right 15%', scrub: true } });
+  },
+  '(max-width:860px)': () => {
+    document.querySelectorAll('.proj .txt>*, .proj figure, .about h3, .about li, .end>*').forEach((el) =>
+      gsap.from(el, { y: 44, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  },
+});
+
+const lb = $('#lb');
+document.addEventListener('click', (e) => { const im = e.target.closest('img[data-g]'); if (im) { lb.firstChild.src = im.src; lb.classList.add('on'); } else if (e.target.closest('#lb')) lb.classList.remove('on'); });
+addEventListener('keydown', (e) => e.key === 'Escape' && lb.classList.remove('on'));
+</script>
+</body>
+</html>
