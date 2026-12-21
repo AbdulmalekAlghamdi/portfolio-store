@@ -17,9 +17,10 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
 const ld = { n: 0 };
 gsap.to(ld, { n: 100, duration: 1.4, ease: 'power2.inOut', onUpdate: () => ($('#loaderNum').textContent = Math.round(ld.n)), onComplete: () => {
   gsap.to('#loader', { yPercent: -100, duration: .9, ease: 'power4.inOut', onComplete: () => $('#loader').remove() });
-  gsap.from('.cine h1 span', { yPercent: 50, opacity: 0, duration: 1.2, stagger: .12, ease: 'power3.out', delay: .25 });
-  gsap.from('.cine-title .eyebrow,.cine .sub', { opacity: 0, duration: 1, delay: .8, stagger: .1 });
-  gsap.fromTo('.sl0 img', { scale: 1.35 }, { scale: 1.12, duration: 2.6, ease: 'power3.out' });
+  gsap.from('#hero h1 span', { yPercent: 50, opacity: 0, duration: 1.2, stagger: .12, ease: 'power3.out', delay: .25 });
+  gsap.from('#heroTitle .eyebrow,#hero .sub', { opacity: 0, duration: 1, delay: .8, stagger: .1 });
+  if ($('.sl0')) gsap.fromTo('.sl0 img', { scale: 1.35 }, { scale: 1.12, duration: 2.6, ease: 'power3.out' });
+  if ($('.pc')) gsap.from('.pc img', { opacity: 0, duration: 1.4, stagger: .09, delay: .2, ease: 'power2.out' });
 } });
 
 /* نص يتلوّن مع السكرول */
