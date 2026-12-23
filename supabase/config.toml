@@ -17,6 +17,15 @@ verify_jwt = false
 [functions.tamara-verify]
 verify_jwt = false
 
+[functions.tabby-checkout]
+verify_jwt = false
+
+[functions.tabby-webhook]
+verify_jwt = false
+
+[functions.tabby-verify]
+verify_jwt = false
+
 [functions.send-sms]
 verify_jwt = false
 

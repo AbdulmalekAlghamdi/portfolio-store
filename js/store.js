@@ -65,7 +65,7 @@
   <div class="pack__head"><h3 class="pack__name">${esc(p.name)}</h3><p class="pack__tag">${esc(p.tagline)}</p></div>
   <div class="pack__price"><b>${fmt(p.price)}</b><small>${C.currency}</small><span class="pack__days">${esc(p.days)}</span></div>
   ${p.support ? `<div class="pack__support"><b>دعم مجاني ${p.support === 12 ? 'لمدة سنة' : p.support + ' شهر'}</b><span>${p.edits} تعديلات خلال السنة بعد الـ30 يوم المفتوحة</span></div>` : ''}
-  ${C.payments && C.payments.tamara && C.payments.tamara.enabled ? `<div class="pack__split">أو ${C.payments.tamara.instalments || 4} دفعات × ${Number(p.price / (C.payments.tamara.instalments || 4)).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${C.currency} بدون فوائد مع تمارا</div>` : ''}
+  ${C.payments && C.payments.tamara && C.payments.tamara.enabled ? `<div class="pack__split">أو ${C.payments.tamara.instalments || 4} دفعات × ${Number(p.price / (C.payments.tamara.instalments || 4)).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${C.currency} بدون فوائد مع تمارا${C.payments.tabby && C.payments.tabby.enabled ? ' أو تابي' : ''}</div>` : ''}
   <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
   <button class="btn" type="button" data-order data-pack="${esc(p.name)}"><span>اطلب باقة ${esc(p.name)}</span><i>←</i></button>
 </article>`;

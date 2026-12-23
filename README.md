@@ -61,7 +61,7 @@
 
 **حالات الطلب**: `new` جديد → `paid` مدفوع → `in_progress` قيد التنفيذ → `delivered` تم التسليم، أو `cancelled` ملغي. **حالات الدفع**: `unpaid` / `pending` / `paid` / `refunded` / `failed`، وطريقة الدفع `moyasar` / `tamara` / `tabby` / `bank`. تغيير حالة الدفع إلى «مدفوع» يسجّل تاريخ الدفع تلقائيًا ويحوّل الطلب من «جديد» إلى «مدفوع».
 
-## الدفع (Stream + تمارا)
+## الدفع (Stream + تمارا + تابي)
 
 بعد إرسال الطلب يظهر زر «ادفع الآن» (لو فيه طريقة دفع مفعّلة في `config.js → payments`) يفتح `pay/?ref=WJ-XXXXX`. الصفحة تجيب مبلغ الطلب من القاعدة (`order_for_payment`)، والعميل يختار:
 
@@ -69,7 +69,7 @@
 - **مُيسّر** (اختياري، معطّل): الكود باقٍ لو تحوّلت له يومًا؛ يكفي وضع المفتاح العام في `payments.moyasar.key` وإطفاء `payments.stream.enabled`.
 - **تمارا**: زر يستدعي `tamara-checkout` (تنشئ جلسة عند تمارا وترجّع رابطها) → العميل يوافق عند تمارا → يرجع لـ `pay/?ref=…&tamara=success` وتستدعي `tamara-verify` (تجلب الطلب من تمارا وتسوّي authorise ثم capture وتسجّل الدفع). وويبهوك `tamara-webhook` يسوّي نفس الشي لو العميل ما رجع.
 - **تحويل بنكي**: يظهر لو عبّيت `payments.bank` (الآيبان)، مع زر واتساب لإرسال الإيصال، والأدمن يغيّر حالة الدفع يدويًا.
-- **تابي**: مخفي (`payments.tabby.enabled: false`) لين يوصل حساب التاجر.
+- **تابي**: صفحة الدفع تستدعي `tabby-checkout` من لحظة فتحها (تقييم مسبق كما توصي تابي): تنشئ جلسة عند تابي (`POST /api/v2/checkout` بالمفتاح السري) وترجّع رابط صفحة تابي، ولو رفض تابي العميل أو المبلغ يتعطّل خياره مع السبب قبل ما يضغط. العميل يأكد رقمه بكود عند تابي ويرجع لـ `pay/?ref=…&tabby=success&payment_id=…` وتستدعي `tabby-verify` (تجلب العملية من تابي، تتأكد إنها لنفس الطلب، تسوّي capture كامل المبلغ بمفتاح تكرار `capture-<ref>`، وتسجّل الدفع). وويبهوك `tabby-webhook` (التحقق بـ header `X-Auth-Key` = `TABBY_WEBHOOK_SECRET`) يسوّي نفس الشي لو العميل ما رجع، ويسجّل الاسترجاع لو استرجعت من لوحة تابي. حالات تابي: `AUTHORIZED` → capture → `CLOSED` مدفوع؛ `REJECTED`/`EXPIRED` فشل. في `config.js → payments.tabby`: `enabled` يظهره للكل (بعد مفاتيح الإنتاج)، و`test: true` يظهره فقط لمن يفتح `pay/?ref=…&tabbytest=1` (لمراجعة فريق تابي قبل الإطلاق).
 
 مبلغ الدفع يُقارن دائمًا بمبلغ الطلب في القاعدة؛ لو اختلف ما يُعتبر الطلب مدفوعًا وتنكتب ملاحظة للأدمن.
 
@@ -106,11 +106,23 @@ supabase secrets set --env-file supabase/.env.secrets --project-ref dkkizlymvfog
 | `TAMARA_NOTIFICATION_TOKEN` | نفس المكان → Notification Token |
 | `TAMARA_API_URL` | `https://api.tamara.co` (الحساب الحالي مباشر)، أو `https://api-sandbox.tamara.co` لحساب تجريبي |
 | `TAMARA_PAYMENT_TYPE` | اختياري: `PAY_BY_INSTALMENTS` لو «الدفع الموحّد» غير مفعّل في حسابك (وإلا اتركه) |
+| `TABBY_SECRET_KEY` | من إيميل تابي: `sk_test_…` للتجربة ثم `sk_…` للإنتاج بعد اعتماد فريق تابي للربط (المفتاح العام `pk_…` يروح في `config.js → payments.tabby.publicKey`) |
+| `TABBY_MERCHANT_CODE` | من نفس الإيميل (حاليًا `ZXA`) |
+| `TABBY_WEBHOOK_SECRET` | قيمة عشوائية تختارها؛ تُرسل لتابي عند تسجيل الويبهوك (تحت) وتتحقق منها الدالة |
+| `TABBY_API_URL` | `https://api.tabby.sa` (خادم السعودية) |
 | `SITE_URL` | `https://wajhah.site` |
 | `SEND_SMS_HOOK_SECRET` | من Authentication → Hooks → Send SMS بعد Generate secret |
 | `AUTHENTICA_API_KEY` | مفتاح API من portal.authentica.sa (مزوّد الرسائل). اختياري: `AUTHENTICA_TEMPLATE_ID` رقم القالب و`AUTHENTICA_METHOD` (sms أو whatsapp) |
 
 وفي بوابة شركاء تمارا: Settings → Webhooks → أضف `https://dkkizlymvfogstopvjyp.supabase.co/functions/v1/tamara-webhook` (نوع Order، الأحداث Approved وAuthorised وCaptured وDeclined وExpired وCanceled).
+
+ويبهوك تابي ما له لوحة؛ يُسجَّل مرة وحدة لكل مفتاح (التجريبي مسجَّل؛ أعد الأمر بمفتاح الإنتاج لما يوصل):
+
+```bash
+curl -X POST https://api.tabby.sa/api/v1/webhooks -H "Authorization: Bearer sk_…" -H "X-Merchant-Code: ZXA" -H "Content-Type: application/json" -d '{"url":"https://dkkizlymvfogstopvjyp.supabase.co/functions/v1/tabby-webhook","header":{"title":"X-Auth-Key","value":"<TABBY_WEBHOOK_SECRET>"}}'
+```
+
+**تجربة تابي** (مفاتيح `sk_test_`): جوال `+966500000001` مع إيميل `otp.success@tabby.ai` ينجح، و`+966500000002` يُرفض في التقييم المسبق، و`otp.rejected@tabby.ai` يُرفض في صفحة تابي؛ كود التحقق دائمًا `8888`. الطلبات التجريبية تظهر في لوحتك بطريقة دفع «تابي» فألغِها بعد التجربة.
 
 ### رسائل الكود (SMS) عبر Authentica بدون Twilio
 

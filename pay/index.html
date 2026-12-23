@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.19.0/moyasar.css">
 <link rel="stylesheet" href="../css/store.css?v=12">
 <link rel="stylesheet" href="../css/account.css?v=2">
-<link rel="stylesheet" href="../css/pay.css?v=2">
+<link rel="stylesheet" href="../css/pay.css?v=3">
 </head>
 <body class="acct pay is-ready" data-view="loading">
 
@@ -76,7 +76,7 @@
         <div class="methods" id="methods" role="tablist" aria-label="طريقة الدفع">
           <label class="method" data-m="card" hidden><input type="radio" name="m" value="card"><span class="method__t"><b>بطاقة · مدى · Apple Pay</b><small>ادفع كامل المبلغ الآن</small></span><span class="method__logos"><i class="lg lg--mada"><img src="../assets/pay/mada.svg" alt="مدى"></i><i class="lg lg--visa"><img src="../assets/pay/visa.svg" alt="Visa"></i><i class="lg lg--mc"><img src="../assets/pay/mastercard.svg" alt="Mastercard"></i><i class="lg lg--ap" hidden><img src="../assets/pay/applepay.svg" alt="Apple Pay"></i></span></label>
           <label class="method" data-m="tamara" hidden><input type="radio" name="m" value="tamara"><span class="method__t"><b>قسّمها مع تمارا</b><small id="tamaraSplit">4 دفعات بدون فوائد ولا رسوم</small></span><span class="method__logos"><i class="lg lg--tamara"><img src="../assets/pay/tamara.svg" alt="تمارا"></i></span></label>
-          <label class="method" data-m="tabby" hidden><input type="radio" name="m" value="tabby"><span class="method__t"><b>قسّمها مع تابي</b><small>4 دفعات بدون فوائد</small></span><span class="method__logos"><i class="lg lg--tabby">tabby</i></span></label>
+          <label class="method" data-m="tabby" hidden><input type="radio" name="m" value="tabby"><span class="method__t"><b>قسّمها مع تابي</b><small id="tabbySplit">4 دفعات بدون فوائد</small></span><span class="method__logos"><i class="lg lg--tabby"><img src="../assets/pay/tabby.svg" alt="تابي"></i></span></label>
           <label class="method" data-m="bank" hidden><input type="radio" name="m" value="bank"><span class="method__t"><b>تحويل بنكي</b><small>حوّل المبلغ وأرسل لنا الإيصال</small></span><span class="method__logos"><i class="lg">IBAN</i></span></label>
         </div>
 
@@ -92,8 +92,8 @@
           <button class="btn btn--accent" type="button" id="tamaraBtn"><span>ادفع مع تمارا</span><i>←</i></button>
         </div>
         <div class="panel" data-p="tabby" hidden>
-          <p class="panel__txt">تنتقل لصفحة تابي وترجع لنا والطلب مدفوع.</p>
-          <button class="btn btn--accent" type="button" id="tabbyBtn" disabled><span>قريبًا</span><i>←</i></button>
+          <p class="panel__txt">تنتقل لصفحة تابي، تأكد رقمك بكود، وترجع لنا والطلب مدفوع. أول دفعة اليوم والباقي 3 دفعات شهرية بدون فوائد، وأي رسوم معالجة بسيطة تعرضها تابي قبل ما تأكد.</p>
+          <button class="btn btn--accent" type="button" id="tabbyBtn"><span>ادفع مع تابي</span><i>←</i></button>
         </div>
         <div class="panel" data-p="bank" hidden>
           <div class="kv" id="bankKv"></div>
@@ -115,8 +115,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.moyasar.com/mpf/1.19.0/moyasar.js" defer></script>
-<script src="../js/config.js?v=14"></script>
+<script src="../js/config.js?v=15"></script>
 <script src="../js/db.js?v=4"></script>
-<script src="../js/pay.js?v=6" defer></script>
+<script src="../js/pay.js?v=7" defer></script>
 </body>
 </html>

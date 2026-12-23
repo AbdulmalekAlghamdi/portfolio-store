@@ -40,7 +40,11 @@
 .lg--mc img{height:16px}
 .lg--visa img{height:11px}
 .lg--tamara img{height:12px}
-.lg--tabby{background:#3bffb3;color:#0b1a14;font:800 11px/1 var(--body)}
+.lg--tabby{background:#3eedbf}
+.lg--tabby img{height:12px}
+/* تابي رفض العميل/المبلغ: الخيار يبقى ظاهرًا مع السبب لكن ما يُختار */
+.method.is-off{opacity:.55;pointer-events:none}
+.method.is-off small{color:#f3b3b3}
 .lg--ap{background:#000}
 .lg--ap img{height:14px;filter:invert(1)}
 

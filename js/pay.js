@@ -69,7 +69,11 @@
       var n = Number(P.tamara.instalments || 4);
       $('#tamaraSplit').textContent = n + ' دفعات × ' + fmt(o.amount / n) + ' ر.س بدون فوائد ولا رسوم';
     }
-    if (P.tabby && P.tabby.enabled) { $('.method[data-m="tabby"]').hidden = false; has = true; }
+    if (tabbyOn()) {
+      $('.method[data-m="tabby"]').hidden = false; has = true;
+      var tn = Number(P.tabby.instalments || 4);
+      $('#tabbySplit').textContent = tn + ' دفعات × ' + fmt(o.amount / tn) + ' ر.س بدون فوائد';
+    }
     if (P.bank && P.bank.iban) {
       $('.method[data-m="bank"]').hidden = false; has = true;
       $('#bankKv').innerHTML = '<div><span>البنك</span><b>' + esc(P.bank.name || '—') + '</b></div><div><span>المستفيد</span><b>' + esc(P.bank.holder || C.legal && C.legal.owner || '') + '</b></div><div><span>الآيبان</span><b class="num">' + esc(P.bank.iban) + '<span class="copy" data-copy="' + esc(P.bank.iban) + '">نسخ</span></b></div><div><span>المبلغ</span><b class="num">' + fmt(o.amount) + ' SAR</b></div>';
@@ -82,6 +86,14 @@
     if (first) { $('input', first).checked = true; pick(first.dataset.m); }
     /* نجهّز رابط Stream من الحين (في الخلفية) عشان ما ينتظر العميل عند الضغط */
     if (stream) { streamReq = null; setTimeout(function () { streamLink().catch(function () {}); }, 0); }
+    /* تابي يوصي بتقييم مسبق من لحظة فتح الصفحة: لو رفض نعطّل خياره مع السبب قبل ما يضغط العميل */
+    if (tabbyOn()) { tabbyReq = null; setTimeout(function () { tabbyLink().catch(function () {}); }, 0); }
+  }
+  /* تابي يظهر لو مفعّل في الإعدادات، أو لمراجعة تابي قبل الإطلاق عبر ?tabbytest=1 (يُحفظ في المتصفح) */
+  function tabbyOn() {
+    if (!(P.tabby && (P.tabby.enabled || P.tabby.test))) return false;
+    if (P.tabby.enabled) return true;
+    try { if (q.get('tabbytest') === '1') localStorage.setItem('wajha-tabby', '1'); return localStorage.getItem('wajha-tabby') === '1'; } catch (e) { return false; }
   }
 
   function pick(m) {
@@ -141,6 +153,34 @@
       if (d.paid) { return loadOrder(order.ref).then(paid); }
       try { localStorage.setItem('wajha-pay', JSON.stringify({ ref: order.ref, stream: d.link_id, t: Date.now() })); } catch (e) {}
       location.href = d.url;
+    }).catch(function (e) { setErr(e.message || DB.friendly(e)); busy(b, false); });
+  });
+
+  /* ---------- تابي: جلسة تُجهَّز من لحظة فتح الصفحة؛ لو رفض تابي نعطّل الخيار ونعرض السبب ---------- */
+  var tabbyReq = null;
+  function tabbyLink() {
+    if (tabbyReq) return tabbyReq;
+    var p = DB.fn('tabby-checkout', { ref: order.ref }).then(function (r) {
+      if (r.data && r.data.paid) return r.data;
+      if (r.data && r.data.rejected) { tabbyOff(r.data.error); var e = new Error(r.data.error); e.rejected = true; throw e; }
+      if (r.status >= 300 || !r.data.checkout_url) throw new Error((r.data && r.data.error) || 'تابي غير متاح حاليًا');
+      return r.data;
+    });
+    tabbyReq = p;
+    p.catch(function (e) { if (!e.rejected && tabbyReq === p) tabbyReq = null; });   /* خطأ شبكة ما يمنع محاولة جديدة؛ الرفض يبقى */
+    return p;
+  }
+  function tabbyOff(msg) {
+    var m = $('.method[data-m="tabby"]'); m.classList.add('is-off');
+    $('#tabbySplit').textContent = msg; $('#tabbyBtn').disabled = true;
+    if ($('input', m).checked) { var alt = $$('.method').filter(function (x) { return !x.hidden && !x.classList.contains('is-off'); })[0]; if (alt) { $('input', alt).checked = true; pick(alt.dataset.m); } }
+  }
+  $('#tabbyBtn').addEventListener('click', function () {
+    var b = this; busy(b, true); setErr('');
+    tabbyLink().then(function (d) {
+      if (d.paid) { return loadOrder(order.ref).then(paid); }
+      try { localStorage.setItem('wajha-pay', JSON.stringify({ ref: order.ref, tabby: d.payment_id, t: Date.now() })); } catch (e) {}
+      location.href = d.checkout_url;
     }).catch(function (e) { setErr(e.message || DB.friendly(e)); busy(b, false); });
   });
 
@@ -210,16 +250,36 @@
     return check();
   }
 
+  function afterTabby(state) {
+    loading('نتأكد من الدفع مع تابي…');
+    var pid = q.get('payment_id') || '', tries = 0;
+    var check = function () {
+      return DB.fn('tabby-verify', { ref: ref, payment_id: pid || undefined }).then(function (r) {
+        var ps = r.data && r.data.payment_status;
+        if (ps === 'paid') return loadOrder(ref).then(paid);
+        if (state === 'success' && (ps === 'pending' || !ps) && tries++ < 5) return new Promise(function (res) { setTimeout(res, 3000); }).then(check);
+        return loadOrder(ref).then(function (o) {
+          if (!o) return fail();
+          if (o.payment_status === 'paid') return paid(o);
+          render(o);
+          setErr(state === 'cancel' ? 'ألغيت الدفع مع تابي. تقدر تكمل بطريقة ثانية.' : state === 'failure' || ps === 'failed' ? 'تابي ما وافق على الطلب هالمرة. جرّب البطاقة أو تمارا.' : 'تابي لسا يأكد العملية. لو خصمت منك أول دفعة، طلبك بيتحدّث تلقائيًا خلال دقائق.');
+        });
+      });
+    };
+    return check();
+  }
+
   /* ---------- BOOT ---------- */
   function boot() {
     if (!DB || !DB.ready()) return fail('الدفع غير مربوط بعد.');
     DB.load().then(function (c) {
       db = c;
-      var id = q.get('id'), tamara = q.get('tamara'), stream = q.get('stream');
+      var id = q.get('id'), tamara = q.get('tamara'), stream = q.get('stream'), tabby = q.get('tabby');
       if (id && !stream && !ref) return afterMoyasar(id);
       if (!ref) return fail();
       if (stream) return afterStream(stream);
       if (tamara) return afterTamara(tamara);
+      if (tabby) return afterTabby(tabby);
       return loadOrder(ref).then(function (o) {
         if (!o) return fail();
         if (o.payment_status === 'paid') return paid(o);

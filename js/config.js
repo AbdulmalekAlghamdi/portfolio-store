@@ -52,7 +52,9 @@ window.STORE = {
     stream: { enabled: true, applePay: true },
     moyasar: { key: '', methods: ['creditcard'], applePay: false, networks: ['mada', 'visa', 'mastercard'] },
     tamara: { enabled: true, instalments: 4, publicKey: '16148774-43a6-41b2-a58b-eff60d64f3f3' },
-    tabby: { enabled: false },
+    /* تابي: enabled = يظهر للكل (بعد مفاتيح الإنتاج). test = يظهر فقط لمن يفتح /pay/?tabbytest=1 (لمراجعة تابي قبل الإطلاق).
+       publicKey/merchantCode للودجت الترويجي فقط؛ المفتاح السري عند Supabase. */
+    tabby: { enabled: false, test: true, instalments: 4, publicKey: 'pk_test_01a236cc-ceac-933d-a00e-28e736bcfb61', merchantCode: 'ZXA' },
     bank: { name: '', iban: '', holder: '' }
   },
 
